@@ -43,6 +43,7 @@ class AppConfig:
 
     # 结界突破卡片识别与挑战流程设置。
     boundary_defeated_red_ratio: float = 0.065
+    boundary_min_detected_cards: int = 3
     boundary_challenge_timeout: float = 45.0
     boundary_battle_timeout: float = 240.0
     boundary_mark_enabled: bool = False
