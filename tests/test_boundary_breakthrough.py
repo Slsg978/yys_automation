@@ -1,3 +1,4 @@
+"""结界突破卡片识别自动化测试：验证卡片检测、状态判断和位置排序。"""
 import unittest
 
 import numpy as np
