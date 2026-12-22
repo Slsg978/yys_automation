@@ -102,58 +102,114 @@ def _sort_row_major(rectangles):
 
 
 def detect_cards(screenshot, defeated_red_ratio=0.065):
-    """从游戏截图中检测所有卡片，并标注已突破状态。
+    """联合多尺度边缘和横竖边框线检测列表中的所有卡片。
 
-    通过边缘闭运算连接卡片边框，再筛选符合卡片长宽比的轮廓。
-    只按截图比例和轮廓尺寸筛选，不固定卡片总数或网格行列数。
+    不再只依赖一组 Canny 轮廓。不同尺寸的闭运算、水平/垂直边线
+    分别生成候选框，再通过重叠率去重，降低窗口缩放和卡片装饰差异
+    对识别结果的影响。
     """
     rgb = _to_rgb_array(screenshot)
     gray = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
     screen_height, screen_width = gray.shape[:2]
 
-    edges = cv2.Canny(gray, 35, 110)
-    kernel_width = max(5, int(round(screen_width / 180.0)))
-    kernel_height = max(3, int(round(screen_height / 145.0)))
-    kernel = cv2.getStructuringElement(
-        cv2.MORPH_RECT, (kernel_width, kernel_height)
+    blurred = cv2.GaussianBlur(gray, (3, 3), 0)
+    edges = cv2.Canny(blurred, 25, 105)
+
+    # 不同尺寸卡片使用不同闭运算核，避免单一核尺寸漏掉细边框。
+    edge_maps = []
+    for width_ratio, height_ratio in (
+        (1.0 / 320.0, 1.0 / 260.0),
+        (1.0 / 220.0, 1.0 / 180.0),
+        (1.0 / 160.0, 1.0 / 130.0),
+    ):
+        kernel_width = max(3, int(round(screen_width * width_ratio)))
+        kernel_height = max(3, int(round(screen_height * height_ratio)))
+        kernel = cv2.getStructuringElement(
+            cv2.MORPH_RECT, (kernel_width, kernel_height)
+        )
+        edge_maps.append(
+            cv2.morphologyEx(edges, cv2.MORPH_CLOSE, kernel, iterations=1)
+        )
+
+    # 单独提取较长的水平线和垂直线。卡片边框即使被人物/背景纹理打断，
+    # 仍有机会通过横竖边线组合恢复矩形轮廓。
+    horizontal_length = max(12, screen_width // 36)
+    vertical_length = max(8, screen_height // 30)
+    horizontal = cv2.morphologyEx(
+        edges,
+        cv2.MORPH_OPEN,
+        cv2.getStructuringElement(
+            cv2.MORPH_RECT, (horizontal_length, 1)
+        ),
     )
-    connected_edges = cv2.morphologyEx(
-        edges, cv2.MORPH_CLOSE, kernel, iterations=2
+    vertical = cv2.morphologyEx(
+        edges,
+        cv2.MORPH_OPEN,
+        cv2.getStructuringElement(
+            cv2.MORPH_RECT, (1, vertical_length)
+        ),
     )
-    contours, _ = cv2.findContours(
-        connected_edges, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE
+    line_map = cv2.dilate(
+        cv2.bitwise_or(horizontal, vertical),
+        np.ones((3, 3), dtype=np.uint8),
+        iterations=1,
     )
+    edge_maps.append(line_map)
+
+    # 放宽尺寸/边界限制：原先 10% 屏宽、5.5% 屏高的下限会漏掉
+    # 部分分辨率下较小的卡片，4%～14% 区域限制也会漏掉边缘卡片。
+    min_width = max(55, int(screen_width * 0.055))
+    min_height = max(28, int(screen_height * 0.035))
+    max_width = int(screen_width * 0.52)
+    max_height = int(screen_height * 0.36)
+    min_area = screen_width * screen_height * 0.0025
 
     candidates = []
-    min_width = max(80, int(screen_width * 0.10))
-    min_height = max(38, int(screen_height * 0.055))
-    for contour in contours:
-        x, y, width, height = cv2.boundingRect(contour)
-        ratio = width / float(height or 1)
+    for edge_map in edge_maps:
+        contours, _ = cv2.findContours(
+            edge_map, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE
+        )
+        for contour in contours:
+            x, y, width, height = cv2.boundingRect(contour)
+            ratio = width / float(height or 1)
 
-        # 排除顶部标题、底部按钮及整块背景，只保留卡片尺寸范围。
-        if width < min_width or height < min_height:
-            continue
-        if width > screen_width * 0.60 or height > screen_height * 0.30:
-            continue
-        if not 1.70 <= ratio <= 4.60:
-            continue
-        if y < screen_height * 0.14 or y + height > screen_height * 0.86:
-            continue
-        if x < screen_width * 0.04 or x + width > screen_width * 0.96:
-            continue
-        if width * height < screen_width * screen_height * 0.009:
-            continue
-        candidates.append((x, y, width, height))
+            if width < min_width or height < min_height:
+                continue
+            if width > max_width or height > max_height:
+                continue
+            if not 1.30 <= ratio <= 5.80:
+                continue
+            if x < 0 or y < screen_height * 0.035:
+                continue
+            if x + width > screen_width or y + height > screen_height * 0.97:
+                continue
+            if width * height < min_area:
+                continue
+            candidates.append((x, y, width, height))
 
-    # 轮廓层级会为同一张卡片产生多个近似矩形，按 IoU 去重。
+    # 大框优先；IoU 和“交集/较小框面积”双重判重，清理同一张卡片
+    # 因外框、内框、边线图而产生的多份候选。
     candidates.sort(key=lambda rect: rect[2] * rect[3], reverse=True)
     unique_rectangles = []
     for candidate in candidates:
-        if all(
-            _intersection_over_union(candidate, kept) < 0.62
-            for kept in unique_rectangles
-        ):
+        duplicate = False
+        for kept in unique_rectangles:
+            if _intersection_over_union(candidate, kept) >= 0.48:
+                duplicate = True
+                break
+
+            cx, cy, cw, ch = candidate
+            kx, ky, kw, kh = kept
+            intersection = (
+                max(0, min(cx + cw, kx + kw) - max(cx, kx))
+                * max(0, min(cy + ch, ky + kh) - max(cy, ky))
+            )
+            smaller_area = min(cw * ch, kw * kh)
+            if smaller_area and intersection / float(smaller_area) >= 0.82:
+                duplicate = True
+                break
+
+        if not duplicate:
             unique_rectangles.append(candidate)
 
     ordered = _sort_row_major(unique_rectangles)
@@ -171,6 +227,39 @@ def detect_cards(screenshot, defeated_red_ratio=0.065):
             )
         )
     return cards
+
+
+def _save_detection_debug(screenshot, cards, directory="logs"):
+    """保存带检测框和卡片状态的截图，便于定位漏检/误判。"""
+    try:
+        debug = _to_rgb_array(screenshot).copy()
+        for index, card in enumerate(cards, start=1):
+            color = (255, 70, 70) if card.defeated else (40, 230, 80)
+            cv2.rectangle(
+                debug,
+                (card.x, card.y),
+                (card.x + card.width, card.y + card.height),
+                color,
+                3,
+            )
+            label = "%s %s %.3f" % (
+                index, "done" if card.defeated else "ready", card.red_ratio
+            )
+            cv2.putText(
+                debug, label, (card.x + 4, max(18, card.y - 6)),
+                cv2.FONT_HERSHEY_SIMPLEX, 0.55, color, 2, cv2.LINE_AA,
+            )
+
+        output_dir = Path(directory)
+        output_dir.mkdir(parents=True, exist_ok=True)
+        stamp = time.strftime("%Y%m%d_%H%M%S")
+        output = output_dir / ("boundary_detection_%s_%03d.png" % (
+            stamp, int(time.time() * 1000) % 1000
+        ))
+        Image.fromarray(debug).save(output)
+        return str(output.resolve())
+    except Exception:
+        return None
 
 
 class BoundaryBreakthroughWorker:
@@ -290,8 +379,14 @@ class BoundaryBreakthroughWorker:
                 cards = detect_cards(
                     screenshot, self.cfg.boundary_defeated_red_ratio
                 )
-                if len(cards) >= 1:
-                    self.logger.info("已返回结界突破列表，检测到 %s 张卡片", len(cards))
+                minimum_cards = max(
+                    1, int(getattr(self.cfg, "boundary_min_detected_cards", 3))
+                )
+                if len(cards) >= minimum_cards:
+                    self.logger.info(
+                        "已返回结界突破列表，检测到 %s 张卡片（最低要求 %s 张）",
+                        len(cards), minimum_cards,
+                    )
                     return True
 
             time.sleep(self.cfg.scan_interval)
@@ -412,6 +507,10 @@ class BoundaryBreakthroughWorker:
         time.sleep(0.5)
         completed = 0
         empty_scans = 0
+        insufficient_card_scans = 0
+        minimum_cards = max(
+            1, int(getattr(self.cfg, "boundary_min_detected_cards", 3))
+        )
 
         while self.controller.wait_if_paused() and completed < self.cfg.max_games:
             bbox = self._bbox()
@@ -431,11 +530,40 @@ class BoundaryBreakthroughWorker:
                 continue
 
             empty_scans = 0
+
+            # 正常个人突破列表至少包含多张卡片。若只识别到一两张，
+            # 不立即点击可疑坐标，而是重新截图数次并保存识别框诊断图。
+            if len(cards) < minimum_cards:
+                insufficient_card_scans += 1
+                if insufficient_card_scans == 1:
+                    debug_path = _save_detection_debug(screenshot, cards)
+                    self.logger.warning(
+                        "当前只检测到 %s 张结界卡片，低于最低要求 %s 张；"
+                        "暂不点击，已保存诊断截图：%s",
+                        len(cards), minimum_cards, debug_path or "保存失败",
+                    )
+                if insufficient_card_scans >= 5:
+                    self.logger.error(
+                        "连续 5 次检测到的卡片数量不足（当前 %s 张，最低要求 %s 张），"
+                        "为避免误点已停止。请检查 logs 中的 boundary_detection 截图。",
+                        len(cards), minimum_cards,
+                    )
+                    return
+                time.sleep(self.cfg.scan_interval)
+                continue
+
+            insufficient_card_scans = 0
             available = [card for card in cards if not card.defeated]
             self.logger.info(
                 "当前页面检测到 %s 张卡片，其中未突破 %s 张",
                 len(cards), len(available),
             )
+            for index, card in enumerate(cards, start=1):
+                self.logger.info(
+                    "卡片#%s：位置=(%s,%s)，尺寸=%sx%s，红色比例=%.4f，状态=%s",
+                    index, card.x, card.y, card.width, card.height,
+                    card.red_ratio, "已突破" if card.defeated else "未突破",
+                )
 
             if not available:
                 self.logger.info("当前突破列表已没有可挑战目标，任务结束")
