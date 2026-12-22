@@ -84,7 +84,7 @@ class AutomationLauncher:
         self.current_task_window_counts = {}
         self.queue_started_at = None
 
-        self.task_var = tk.StringVar(value="原野火")
+        self.task_var = tk.StringVar(value="业原火")
         self.games_var = tk.StringVar(value=str(self.base_config.max_games))
         self.time_per_game_var = tk.StringVar(
             value=str(self.base_config.time_per_game)
