@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# PyInstaller
+build/
+dist/
+*.manifest
+*.spec.bak
+
+# Runtime output
+logs/*.log
+logs/boundary_detection_*.png
