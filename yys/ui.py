@@ -30,10 +30,10 @@ class QueueLogHandler(logging.Handler):
 
 
 TASKS = {
-    "原野火": {
+    "业原火": {
         "task_mode": "normal",
         "image_dir": "img/yuanyehuo",
-        "description": "使用原野火模板目录，执行原有自动识别与点击流程。",
+        "description": "使用业原火模板目录，执行原有自动识别与点击流程。",
     },
     "御魂": {
         "task_mode": "normal",
