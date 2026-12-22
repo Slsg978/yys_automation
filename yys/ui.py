@@ -497,6 +497,7 @@ class AutomationLauncher:
                         )
                     )
                 elif event_type == "error":
+                    self._append_log_text("ERROR: " + event[1])
                     messagebox.showerror("任务异常", event[1])
                 elif event_type == "queue_finished":
                     self._queue_finished()
