@@ -1,6 +1,10 @@
+# 以下为程序运行所需的第三方依赖。
+# 数值和图像处理依赖。
 numpy>=1.24
 opencv-python>=4.8
 Pillow>=10.0
+
+# Windows 窗口查找、鼠标控制和系统接口依赖。
 PyGetWindow>=0.0.9
 PyAutoGUI>=0.9.54
 pywin32>=306
