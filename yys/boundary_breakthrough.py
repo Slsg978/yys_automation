@@ -12,6 +12,8 @@ import cv2
 import numpy as np
 from PIL import Image
 
+from .paths import writable_path
+
 
 @dataclass(frozen=True)
 class BoundaryCard:
@@ -252,7 +254,7 @@ def _save_detection_debug(screenshot, cards, directory="logs"):
                 cv2.FONT_HERSHEY_SIMPLEX, 0.55, color, 2, cv2.LINE_AA,
             )
 
-        output_dir = Path(directory)
+        output_dir = writable_path(directory)
         output_dir.mkdir(parents=True, exist_ok=True)
         stamp = time.strftime("%Y%m%d_%H%M%S")
         output = output_dir / ("boundary_detection_%s_%03d.png" % (
