@@ -41,13 +41,21 @@ def _keyboard_listener(controllers, logger, stop_event, external_stop_event=None
         time.sleep(0.1)
 
 
-def main(config=None, external_stop_event=None, external_pause_event=None):
+def main(
+    config=None,
+    external_stop_event=None,
+    external_pause_event=None,
+    ui_log_handler=None,
+    progress_callback=None,
+):
     """运行任务。
 
     config 可由图形启动器传入；external_stop_event 用于接收 UI 的停止命令。
     """
     cfg = config or AppConfig.load()
     logger = setup_logger()
+    if ui_log_handler is not None and ui_log_handler not in logger.handlers:
+        logger.addHandler(ui_log_handler)
 
     if cfg.task_mode == "boundary_breakthrough" and cfg.is_team:
         logger.error("结界突破模式暂不支持组队同步，请在界面中关闭组队模式。")
@@ -74,7 +82,12 @@ def main(config=None, external_stop_event=None, external_pause_event=None):
             return False
 
     controllers = {win._hWnd: ThreadController() for win in windows}
-    shared = {"lock": threading.Lock(), "counts": {}, "controllers": controllers}
+    shared = {
+        "lock": threading.Lock(),
+        "counts": {},
+        "controllers": controllers,
+        "progress_callback": progress_callback,
+    }
 
     if cfg.is_team:
         leader_hwnd = int(windows[cfg.team_leader_index]._hWnd)
