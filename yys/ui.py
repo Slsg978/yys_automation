@@ -58,6 +58,8 @@ class AutomationLauncher:
             value=str(self.base_config.time_per_game)
         )
         self.team_var = tk.BooleanVar(value=self.base_config.is_team)
+        self.mark_side_var = tk.StringVar(value="敌方")
+        self.mark_position_var = tk.StringVar(value="1")
         self.status_var = tk.StringVar(value="就绪：配置任务并添加到执行队列")
 
         self._build_ui()
@@ -107,6 +109,16 @@ class AutomationLauncher:
             variable=self.team_var, command=self._update_timing_state,
         )
         self.team_check.grid(row=1, column=0, columnspan=4, sticky=tk.W, pady=(10, 0))
+        self.mark_frame = ttk.LabelFrame(container, text="结界突破：战斗标记角色（每方单选）")
+        self.mark_frame.pack(fill=tk.X, pady=(12, 4))
+        ttk.Label(self.mark_frame, text="标记阵营").grid(row=0, column=0, padx=8, pady=8, sticky=tk.W)
+        self.mark_side_combo = ttk.Combobox(self.mark_frame, textvariable=self.mark_side_var, values=["敌方", "己方"], state="readonly", width=10)
+        self.mark_side_combo.grid(row=0, column=1, padx=8, pady=8, sticky=tk.W)
+        ttk.Label(self.mark_frame, text="角色位置（从左到右）").grid(row=0, column=2, padx=8, pady=8, sticky=tk.W)
+        self.mark_position_combo = ttk.Combobox(self.mark_frame, textvariable=self.mark_position_var, values=[str(i) for i in range(1, 9)], state="readonly", width=5)
+        self.mark_position_combo.grid(row=0, column=3, padx=8, pady=8, sticky=tk.W)
+        ttk.Label(self.mark_frame, text="每方单选；按当前战斗画面血条位置动态定位角色。", foreground="#666666").grid(row=1, column=0, columnspan=4, padx=8, pady=(0, 8), sticky=tk.W)
+
 
         ttk.Button(
             container, text="添加到执行队列", command=self._add_task
@@ -173,6 +185,9 @@ class AutomationLauncher:
         self.team_check.configure(state=tk.DISABLED if is_boundary else tk.NORMAL)
         if is_boundary:
             self.team_var.set(False)
+        mark_state = "readonly" if is_boundary else tk.DISABLED
+        self.mark_side_combo.configure(state=mark_state)
+        self.mark_position_combo.configure(state=mark_state)
         self._update_timing_state()
 
     def _update_timing_state(self):
@@ -205,6 +220,9 @@ class AutomationLauncher:
         config.is_team = bool(self.team_var.get())
         if config.task_mode == "boundary_breakthrough":
             config.is_team = False
+            config.boundary_mark_enabled = True
+            config.boundary_mark_side = "enemy" if self.mark_side_var.get() == "敌方" else "ally"
+            config.boundary_mark_position = int(self.mark_position_var.get())
         return task_name, config
 
     def _add_task(self):

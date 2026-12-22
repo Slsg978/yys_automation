@@ -302,6 +302,66 @@ class BoundaryBreakthroughWorker:
         )
         return False
 
+
+    def _detect_character_bars(self, screenshot, side):
+        """按阵营血条颜色动态检测角色位置，按屏幕横坐标排序。"""
+        rgb = _to_rgb_array(screenshot)
+        hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV)
+        if side == "enemy":
+            mask = (((hsv[:, :, 0] <= 12) | (hsv[:, :, 0] >= 168))
+                    & (hsv[:, :, 1] >= 90) & (hsv[:, :, 2] >= 90))
+            y1, y2 = int(rgb.shape[0] * 0.12), int(rgb.shape[0] * 0.58)
+        else:
+            mask = ((hsv[:, :, 0] >= 8) & (hsv[:, :, 0] <= 38)
+                    & (hsv[:, :, 1] >= 80) & (hsv[:, :, 2] >= 100))
+            y1, y2 = int(rgb.shape[0] * 0.38), int(rgb.shape[0] * 0.90)
+        mask[:y1, :] = 0
+        mask[y2:, :] = 0
+        kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (9, 3))
+        mask = cv2.morphologyEx(mask.astype(np.uint8) * 255, cv2.MORPH_CLOSE, kernel)
+        contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        bars = []
+        h, w = mask.shape
+        for contour in contours:
+            x, y, bw, bh = cv2.boundingRect(contour)
+            if bw < w * 0.035 or bw > w * 0.20 or bh < 3 or bh > 22:
+                continue
+            if bw / float(max(1, bh)) < 3.0:
+                continue
+            if any(abs(x - bx) < 10 and abs(y - by) < 8 for bx, by, _, _ in bars):
+                continue
+            bars.append((x, y, bw, bh))
+        return sorted(bars, key=lambda item: item[0])
+
+    def _mark_selected_character(self):
+        """点击 UI 选择的单个角色；无法可靠定位时安全停止。"""
+        if not getattr(self.cfg, "boundary_mark_enabled", False):
+            return True
+        side = getattr(self.cfg, "boundary_mark_side", "enemy")
+        position = int(getattr(self.cfg, "boundary_mark_position", 1))
+        deadline = time.monotonic() + float(getattr(self.cfg, "boundary_mark_timeout", 20.0))
+        while time.monotonic() < deadline:
+            if not self.controller.wait_if_paused():
+                return False
+            bbox = self._bbox()
+            screenshot = self._capture(bbox)
+            bars = self._detect_character_bars(screenshot, side)
+            if 1 <= position <= len(bars):
+                x, y, width, height = bars[position - 1]
+                click_x = bbox[0] + x + width // 2
+                click_y = bbox[1] + y + max(28, int(height * 5))
+                self.logger.info("标记%s第%s个角色，候选数量=%s，点击=(%s,%s)",
+                                 "敌方" if side == "enemy" else "己方",
+                                 position, len(bars), click_x, click_y)
+                self._click(click_x, click_y)
+                time.sleep(0.7)
+                return True
+            self.logger.info("等待角色血条：side=%s position=%s candidates=%s",
+                             side, position, len(bars))
+            time.sleep(self.cfg.scan_interval)
+        self.logger.error("角色位置识别超时，取消标记，避免盲点")
+        return False
+
     def _load_resources(self):
         image_dir = Path(self.cfg.image_dir)
         if not image_dir.exists():
@@ -390,6 +450,10 @@ class BoundaryBreakthroughWorker:
             if not self._wait_and_click(
                 "tiaozhan.png", self.cfg.boundary_challenge_timeout
             ):
+                return
+
+            if not self._mark_selected_character():
+                self.logger.error("角色标记失败，停止本轮任务")
                 return
 
             if not self._wait_battle_return():

@@ -45,6 +45,10 @@ class AppConfig:
     boundary_defeated_red_ratio: float = 0.065
     boundary_challenge_timeout: float = 45.0
     boundary_battle_timeout: float = 240.0
+    boundary_mark_enabled: bool = False
+    boundary_mark_side: str = "enemy"
+    boundary_mark_position: int = 1
+    boundary_mark_timeout: float = 20.0
 
     match: MatchConfig = field(default_factory=MatchConfig)
 
