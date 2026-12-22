@@ -1,4 +1,4 @@
-
+"""统一配置应用日志，并兼容无控制台窗口的打包程序。"""
 import logging
 import sys
 from pathlib import Path
@@ -7,6 +7,7 @@ from .paths import writable_path
 
 
 def setup_logger(log_file="logs/clicker.log"):
+    """初始化日志记录器，同时写入文件和可用的控制台输出。"""
     log_file = writable_path(log_file)
     Path(log_file).parent.mkdir(parents=True, exist_ok=True)
     logger = logging.getLogger("yys")
