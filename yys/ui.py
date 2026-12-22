@@ -170,9 +170,12 @@ class AutomationLauncher:
         try:
             main(config=config, external_stop_event=stop_event)
         except Exception as exc:
-            self.root.after(
-                0, lambda error=exc: messagebox.showerror("任务异常", str(error))
-            )
+            try:
+                self.root.after(
+                    0, lambda error=exc: messagebox.showerror("任务异常", str(error))
+                )
+            except tk.TclError:
+                pass
         finally:
             try:
                 self.root.after(0, self._task_finished)
