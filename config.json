@@ -11,6 +11,11 @@
   "scan_interval": 0.3,
   "default_random_offset": 40,
   "anchor_image": "tiaozhan.png",
+  "team_leader_index": 0,
+  "team_ready_image": "tiaozhan.png",
+  "team_finish_image": "shengli_2.png",
+  "team_ready_timeout": 90,
+  "team_round_timeout": 240,
   "match": {
     "threshold": 0.7,
     "scale_min": 0.5,
