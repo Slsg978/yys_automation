@@ -41,7 +41,7 @@ def _keyboard_listener(controllers, logger, stop_event, external_stop_event=None
         time.sleep(0.1)
 
 
-def main(config=None, external_stop_event=None):
+def main(config=None, external_stop_event=None, external_pause_event=None):
     """运行任务。
 
     config 可由图形启动器传入；external_stop_event 用于接收 UI 的停止命令。
@@ -107,11 +107,10 @@ def main(config=None, external_stop_event=None):
     listener.start()
 
     # UI 停止时，统一唤醒并停止全部工作线程。
-    def monitor_external_stop():
-        if external_stop_event is None:
-            return
+    def monitor_external_controls():
+        paused = False
         while not monitor_stop_event.wait(0.1):
-            if external_stop_event.is_set():
+            if external_stop_event is not None and external_stop_event.is_set():
                 stop_event.set()
                 coordinator = shared.get("team_coordinator")
                 if coordinator is not None:
@@ -120,8 +119,20 @@ def main(config=None, external_stop_event=None):
                     controller.stop()
                 return
 
+            requested_pause = (
+                external_pause_event is not None and external_pause_event.is_set()
+            )
+            if requested_pause != paused:
+                for controller in controllers.values():
+                    if requested_pause:
+                        controller.pause()
+                    else:
+                        controller.resume()
+                paused = requested_pause
+                logger.info("收到图形界面暂停命令" if paused else "收到图形界面继续命令")
+
     monitor = threading.Thread(
-        target=monitor_external_stop, name="UiStopMonitor", daemon=True
+        target=monitor_external_controls, name="UiControlMonitor", daemon=True
     )
     monitor.start()
 
