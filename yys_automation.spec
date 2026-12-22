@@ -23,7 +23,6 @@ hiddenimports = [
     "PIL",
     "PIL.Image",
     "PIL.ImageGrab",
-    "PIL._tkinter_finder",
     "pyautogui",
     "pyscreeze",
     "pygetwindow",
