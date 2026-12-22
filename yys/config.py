@@ -19,7 +19,7 @@ class MatchConfig:
 
 @dataclass
 class AppConfig:
-    """应用全局配置；组队同步参数仅在 is_team=True 时生效。"""
+    """应用全局配置，任务类型由 task_mode 选择。"""
     window_titles: list[str] = field(default_factory=lambda: ["阴阳师-MuMu模拟器专版"])
     image_dir: str = "img/yuanyehuo"
     max_games: int = 1000
@@ -31,14 +31,20 @@ class AppConfig:
     default_random_offset: int = 40
     anchor_image: str = "tiaozhan.png"
 
-    # 队长索引：按窗口句柄 hwnd 升序排列后的 0-based 索引。
+    # 普通任务 / 结界突破任务。
+    task_mode: str = "normal"
+
+    # 组队同步设置。
     team_leader_index: int = 0
-    # 每个窗口识别到此图片后表示准备完成，默认与挑战按钮相同。
     team_ready_image: str = "tiaozhan.png"
-    # 每个窗口处理到此结束图片后登记本轮完成，按实际素材可修改。
     team_finish_image: str = "shengli_2.png"
     team_ready_timeout: float = 90.0
     team_round_timeout: float = 240.0
+
+    # 结界突破卡片识别与挑战流程设置。
+    boundary_defeated_red_ratio: float = 0.065
+    boundary_challenge_timeout: float = 45.0
+    boundary_battle_timeout: float = 240.0
 
     match: MatchConfig = field(default_factory=MatchConfig)
 

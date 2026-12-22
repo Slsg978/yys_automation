@@ -2,6 +2,7 @@ import threading
 import time
 import keyboard
 
+from .boundary_breakthrough import BoundaryBreakthroughWorker
 from .config import AppConfig
 from .controller import ThreadController
 from .logger import setup_logger
@@ -38,21 +39,25 @@ def _keyboard_listener(controllers, logger, stop_event):
         time.sleep(0.1)
 
 
-def main():
-    """加载配置、检查窗口、创建工作线程并等待所有任务结束。"""
-    cfg = AppConfig.load()
+def main(config=None, external_stop_event=None):
+    """运行任务。
+
+    config 可由图形启动器传入；external_stop_event 用于接收 UI 的停止命令。
+    """
+    cfg = config or AppConfig.load()
     logger = setup_logger()
+
+    if cfg.task_mode == "boundary_breakthrough" and cfg.is_team:
+        logger.error("结界突破模式暂不支持组队同步，请在界面中关闭组队模式。")
+        return
 
     windows = find_windows(cfg.window_titles, logger)
     if not windows:
         logger.error("没有找到可处理的窗口，程序退出。")
         return
 
-    # 固定排序，确保 team_leader_index 对应的窗口不随枚举顺序变化。
     windows = sorted(windows, key=lambda win: int(win._hWnd))
-
     if cfg.is_team:
-        # 组队只接受 2 或 3 个窗口；其余数量立即退出，防止永远等不到队友。
         if len(windows) not in (2, 3):
             logger.error(
                 "组队模式只支持 2 或 3 个窗口，当前检测到 %s 个，程序退出。",
@@ -89,6 +94,8 @@ def main():
     matcher = MultiScaleMatcher(cfg.match)
     click_lock = threading.Lock()
     stop_event = threading.Event()
+    monitor_stop_event = threading.Event()
+
     listener = threading.Thread(
         target=_keyboard_listener,
         args=(controllers, logger, stop_event),
@@ -97,10 +104,34 @@ def main():
     )
     listener.start()
 
+    # UI 停止时，统一唤醒并停止全部工作线程。
+    def monitor_external_stop():
+        if external_stop_event is None:
+            return
+        while not monitor_stop_event.wait(0.1):
+            if external_stop_event.is_set():
+                stop_event.set()
+                coordinator = shared.get("team_coordinator")
+                if coordinator is not None:
+                    coordinator.abort("用户从图形界面停止任务")
+                for controller in controllers.values():
+                    controller.stop()
+                return
+
+    monitor = threading.Thread(
+        target=monitor_external_stop, name="UiStopMonitor", daemon=True
+    )
+    monitor.start()
+
     threads = []
+    worker_class = (
+        BoundaryBreakthroughWorker
+        if cfg.task_mode == "boundary_breakthrough"
+        else WindowWorker
+    )
     try:
         for win in windows:
-            worker = WindowWorker(
+            worker = worker_class(
                 win, cfg, controllers[win._hWnd], matcher, logger, click_lock, shared
             )
             thread = threading.Thread(
@@ -116,6 +147,7 @@ def main():
         logger.info("收到 Ctrl+C，停止任务")
     finally:
         stop_event.set()
+        monitor_stop_event.set()
         for controller in controllers.values():
             controller.stop()
         logger.info("所有任务结束")
