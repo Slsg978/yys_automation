@@ -1,5 +1,6 @@
 
 import logging
+import sys
 from pathlib import Path
 
 from .paths import writable_path
@@ -18,9 +19,12 @@ def setup_logger(log_file="logs/clicker.log"):
             old_handler.close()
     fmt = logging.Formatter("%(asctime)s [%(threadName)s] %(levelname)s: %(message)s", "%H:%M:%S")
     file_handler = logging.FileHandler(log_file, mode="a", encoding="utf-8")
-    stream_handler = logging.StreamHandler()
     file_handler.setFormatter(fmt)
-    stream_handler.setFormatter(fmt)
     logger.addHandler(file_handler)
-    logger.addHandler(stream_handler)
+
+    # PyInstaller --windowed 下 sys.stderr 可能为 None，不创建无效控制台 handler。
+    if sys.stderr is not None:
+        stream_handler = logging.StreamHandler()
+        stream_handler.setFormatter(fmt)
+        logger.addHandler(stream_handler)
     return logger
