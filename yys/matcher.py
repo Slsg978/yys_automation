@@ -1,3 +1,4 @@
+"""多尺度模板匹配模块，支持截图与模板在宽、高方向独立缩放。"""
 from dataclasses import dataclass
 import cv2
 import numpy as np
