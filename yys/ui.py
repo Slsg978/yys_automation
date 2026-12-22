@@ -43,8 +43,8 @@ class AutomationLauncher:
     def __init__(self, root):
         self.root = root
         self.root.title("阴阳师自动化控制台")
-        self.root.geometry("680x650")
-        self.root.minsize(640, 600)
+        self.root.geometry("700x800")
+        self.root.minsize(660, 740)
         self.root.protocol("WM_DELETE_WINDOW", self._on_close)
 
         self.base_config = AppConfig.load()
