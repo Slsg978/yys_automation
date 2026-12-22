@@ -590,6 +590,10 @@ class AutomationLauncher:
         except Exception as exc:
             self._set_status("队列异常停止：%s" % exc)
             self.ui_events.put(("error", str(exc)))
+            self.ui_events.put((
+                "queue_done", completed, total,
+                time.monotonic() - queue_started, total_executions, False,
+            ))
         finally:
             # 关机选项在启动队列时已快照，执行过程中无法被误改。
             if workflow_succeeded and shutdown_after_queue and not stop_event.is_set():
@@ -615,6 +619,7 @@ class AutomationLauncher:
             self._set_status("工作流已完成，但启动自动关机失败：%s" % exc)
 
     def _queue_finished(self):
+        self.current_task_started_at = None
         self.start_button.configure(state=tk.NORMAL)
         self.pause_button.configure(state=tk.DISABLED)
         self.resume_button.configure(state=tk.DISABLED)
