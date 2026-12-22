@@ -303,63 +303,69 @@ class BoundaryBreakthroughWorker:
         return False
 
 
-    def _detect_character_bars(self, screenshot, side):
-        """按阵营血条颜色动态检测角色位置，按屏幕横坐标排序。"""
-        rgb = _to_rgb_array(screenshot)
-        hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV)
-        if side == "enemy":
-            mask = (((hsv[:, :, 0] <= 12) | (hsv[:, :, 0] >= 168))
-                    & (hsv[:, :, 1] >= 90) & (hsv[:, :, 2] >= 90))
-            y1, y2 = int(rgb.shape[0] * 0.12), int(rgb.shape[0] * 0.58)
-        else:
-            mask = ((hsv[:, :, 0] >= 8) & (hsv[:, :, 0] <= 38)
-                    & (hsv[:, :, 1] >= 80) & (hsv[:, :, 2] >= 100))
-            y1, y2 = int(rgb.shape[0] * 0.38), int(rgb.shape[0] * 0.90)
-        mask[:y1, :] = 0
-        mask[y2:, :] = 0
-        kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (9, 3))
-        mask = cv2.morphologyEx(mask.astype(np.uint8) * 255, cv2.MORPH_CLOSE, kernel)
-        contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-        bars = []
-        h, w = mask.shape
-        for contour in contours:
-            x, y, bw, bh = cv2.boundingRect(contour)
-            if bw < w * 0.035 or bw > w * 0.20 or bh < 3 or bh > 22:
-                continue
-            if bw / float(max(1, bh)) < 3.0:
-                continue
-            if any(abs(x - bx) < 10 and abs(y - by) < 8 for bx, by, _, _ in bars):
-                continue
-            bars.append((x, y, bw, bh))
-        return sorted(bars, key=lambda item: item[0])
-
     def _mark_selected_character(self):
-        """点击 UI 选择的单个角色；无法可靠定位时安全停止。"""
+        """按详情页面固定六人阵型点击角色身体区域，不点击血条或右下角头像。
+
+        坐标为相对于游戏窗口截图的归一化锚点，适配窗口分辨率变化。
+        敌方按截图上方六个角色的视觉位置编号；己方按下方六个角色编号。
+        """
         if not getattr(self.cfg, "boundary_mark_enabled", False):
             return True
+
         side = getattr(self.cfg, "boundary_mark_side", "enemy")
         position = int(getattr(self.cfg, "boundary_mark_position", 1))
-        deadline = time.monotonic() + float(getattr(self.cfg, "boundary_mark_timeout", 20.0))
+        if not 1 <= position <= 6:
+            self.logger.error("角色编号必须在 1～6 之间，当前=%s", position)
+            return False
+
+        # 参考 img/jiejie/详情页面.png 与 标记完成.png 的六人阵型。
+        # 每个点落在角色躯干/主体区域，避开头顶血条和屏幕底部头像栏。
+        anchors = {
+            "enemy": (
+                (0.286, 0.337),  # 1：敌方最左
+                (0.385, 0.365),  # 2：敌方左中
+                (0.493, 0.225),  # 3：敌方中央后排（紫色角色）
+                (0.500, 0.365),  # 4：敌方中央前排
+                (0.610, 0.365),  # 5：敌方右中
+                (0.720, 0.365),  # 6：敌方最右
+            ),
+            "ally": (
+                (0.035, 0.700),  # 1：己方最左
+                (0.185, 0.700),  # 2：己方左侧
+                (0.365, 0.625),  # 3：己方左中
+                (0.490, 0.735),  # 4：己方中央
+                (0.635, 0.675),  # 5：己方右中
+                (0.805, 0.700),  # 6：己方最右
+            ),
+        }
+        if side not in anchors:
+            self.logger.error("未知标记阵营：%s", side)
+            return False
+
+        deadline = time.monotonic() + float(
+            getattr(self.cfg, "boundary_mark_timeout", 20.0)
+        )
         while time.monotonic() < deadline:
             if not self.controller.wait_if_paused():
                 return False
+
             bbox = self._bbox()
             screenshot = self._capture(bbox)
-            bars = self._detect_character_bars(screenshot, side)
-            if 1 <= position <= len(bars):
-                x, y, width, height = bars[position - 1]
-                click_x = bbox[0] + x + width // 2
-                click_y = bbox[1] + y + max(28, int(height * 5))
-                self.logger.info("标记%s第%s个角色，候选数量=%s，点击=(%s,%s)",
-                                 "敌方" if side == "enemy" else "己方",
-                                 position, len(bars), click_x, click_y)
-                self._click(click_x, click_y)
-                time.sleep(0.7)
-                return True
-            self.logger.info("等待角色血条：side=%s position=%s candidates=%s",
-                             side, position, len(bars))
-            time.sleep(self.cfg.scan_interval)
-        self.logger.error("角色位置识别超时，取消标记，避免盲点")
+            width, height = screenshot.size
+            nx, ny = anchors[side][position - 1]
+            click_x = bbox[0] + int(width * nx)
+            click_y = bbox[1] + int(height * ny)
+
+            self.logger.info(
+                "按六人阵型标记%s第%s号角色，窗口尺寸=%sx%s，点击=(%s,%s)",
+                "敌方" if side == "enemy" else "己方",
+                position, width, height, click_x, click_y,
+            )
+            self._click(click_x, click_y)
+            time.sleep(0.7)
+            return True
+
+        self.logger.error("等待角色标记超时，取消本次标记")
         return False
 
     def _load_resources(self):
