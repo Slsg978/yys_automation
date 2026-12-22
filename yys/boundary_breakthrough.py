@@ -60,8 +60,10 @@ def _red_marker_ratio(rgb, rect):
     x, y, width, height = rect
     x1 = max(0, x + int(width * 0.69))
     x2 = min(rgb.shape[1], x + int(width * 0.99))
+    # “破”印章位于卡片右上角；只采样右上区域，避免把卡片
+    # 其他位置的红色装饰、头像或文字误判成已突破。
     y1 = max(0, y + int(height * 0.02))
-    y2 = min(rgb.shape[0], y + int(height * 0.90))
+    y2 = min(rgb.shape[0], y + int(height * 0.55))
     patch = rgb[y1:y2, x1:x2]
     if patch.size == 0:
         return 0.0
