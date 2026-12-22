@@ -71,7 +71,7 @@ def main(config=None, external_stop_event=None, external_pause_event=None):
                 "team_leader_index=%s 无效；当前窗口数量=%s，有效索引为 0 到 %s。",
                 cfg.team_leader_index, len(windows), len(windows) - 1,
             )
-            return
+            return False
 
     controllers = {win._hWnd: ThreadController() for win in windows}
     shared = {"lock": threading.Lock(), "counts": {}, "controllers": controllers}
