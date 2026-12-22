@@ -191,6 +191,20 @@ class WindowWorker:
                     self.team_coordinator.abort_reason or "等待全员完成本轮失败"
                 )
                 return False
+            # 计数在队长开局时已由每个窗口各自增加；最后一轮完成后，
+            # 所有线程都从 complete_round 返回，因此此处可以一致停止，
+            # 避免 max_games 达到上限后误触发下一轮。
+            with self.shared["lock"]:
+                completed_games = self.shared["counts"].get(self.hwnd, 0)
+            if completed_games >= self.cfg.max_games:
+                self.logger.info(
+                    "窗口 hwnd=%s 已完成最大挑战次数 %s，组队任务正常结束",
+                    self.hwnd, self.cfg.max_games,
+                )
+                for controller in self.shared["controllers"].values():
+                    controller.stop()
+                return True
+
             self.logger.info(
                 "第 %s 轮已由所有窗口完成，允许进入下一轮",
                 self.team_coordinator.round_number - 1,
