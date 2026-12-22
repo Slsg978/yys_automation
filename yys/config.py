@@ -90,7 +90,6 @@ class AppConfig:
     @classmethod
     def load(cls, path: str | Path = "config.json"):
         """读取 JSON 配置；文件缺失时使用默认值，并解析模板资源路径。"""
-        """从 JSON 加载配置；未填写的项目使用默认值。"""
         path = writable_path(path)
         if not path.exists():
             config = cls()
