@@ -43,8 +43,8 @@ class AutomationLauncher:
     def __init__(self, root):
         self.root = root
         self.root.title("阴阳师自动化控制台")
-        self.root.geometry("520x390")
-        self.root.minsize(500, 360)
+        self.root.geometry("540x430")
+        self.root.minsize(520, 410)
         self.root.protocol("WM_DELETE_WINDOW", self._on_close)
 
         self.base_config = AppConfig.load()
@@ -53,6 +53,7 @@ class AutomationLauncher:
 
         self.task_var = tk.StringVar(value="原野火")
         self.games_var = tk.StringVar(value=str(self.base_config.max_games))
+        self.time_per_game_var = tk.StringVar(value=str(self.base_config.time_per_game))
         self.team_var = tk.BooleanVar(value=self.base_config.is_team)
         self.status_var = tk.StringVar(value="就绪：请选择要执行的功能")
 
@@ -92,11 +93,21 @@ class AutomationLauncher:
             settings, from_=1, to=10000, width=10, textvariable=self.games_var
         )
         self.games_spin.grid(row=0, column=1, sticky=tk.W, padx=(12, 30))
+
+        ttk.Label(settings, text="每轮等待时间（秒）").grid(
+            row=1, column=0, sticky=tk.W, pady=(12, 0)
+        )
+        self.time_spin = ttk.Spinbox(
+            settings, from_=0.1, to=3600, increment=0.5,
+            width=10, textvariable=self.time_per_game_var,
+        )
+        self.time_spin.grid(row=1, column=1, sticky=tk.W, padx=(12, 30), pady=(12, 0))
+
         self.team_check = ttk.Checkbutton(
             settings, text="启用组队同步（仅支持 2～3 个窗口）",
-            variable=self.team_var,
+            variable=self.team_var, command=self._update_timing_state,
         )
-        self.team_check.grid(row=0, column=2, sticky=tk.W)
+        self.team_check.grid(row=0, column=2, rowspan=2, sticky=tk.W)
 
         ttk.Separator(container).pack(fill=tk.X, pady=18)
 
@@ -131,6 +142,13 @@ class AutomationLauncher:
         self.team_check.configure(state=tk.DISABLED if is_boundary else tk.NORMAL)
         if is_boundary:
             self.team_var.set(False)
+        self._update_timing_state()
+
+    def _update_timing_state(self):
+        """单轮等待时间只对普通单窗口任务生效。"""
+        task = TASKS[self.task_var.get()]
+        enabled = task["task_mode"] == "normal" and not self.team_var.get()
+        self.time_spin.configure(state=tk.NORMAL if enabled else tk.DISABLED)
 
     def _start_task(self):
         """构造本次运行配置，并在后台线程启动自动化任务。"""
@@ -144,11 +162,22 @@ class AutomationLauncher:
             messagebox.showerror("配置错误", "最大挑战次数必须是大于 0 的整数。")
             return
 
+        try:
+            time_per_game = float(self.time_per_game_var.get())
+            if not 0.1 <= time_per_game <= 3600:
+                raise ValueError
+        except ValueError:
+            messagebox.showerror(
+                "配置错误", "每轮等待时间必须是 0.1～3600 秒之间的数字。"
+            )
+            return
+
         task = TASKS[self.task_var.get()]
         config = replace(self.base_config)
         config.task_mode = task["task_mode"]
         config.image_dir = task["image_dir"]
         config.max_games = max_games
+        config.time_per_game = time_per_game
         config.is_team = bool(self.team_var.get())
         if config.task_mode == "boundary_breakthrough":
             config.is_team = False
