@@ -1,3 +1,4 @@
+"""普通任务工作线程：负责图片模板扫描、窗口点击和组队轮次配合。"""
 import random
 import time
 from pathlib import Path
@@ -11,6 +12,7 @@ class WindowWorker:
     """单窗口任务线程；组队模式通过 TeamCoordinator 同步每轮挑战。"""
 
     def __init__(self, win, config, controller, matcher, logger, click_lock, shared):
+        """初始化当前窗口任务，并接收共享状态、鼠标锁和组队协调器。"""
         self.win = win
         self.cfg = config
         self.controller = controller
@@ -25,10 +27,12 @@ class WindowWorker:
         self.team_coordinator = shared.get("team_coordinator")
 
     def _capture(self, bbox):
+        """截取游戏窗口指定区域，供后续模板匹配使用。"""
         """按指定坐标截取窗口。"""
         return ImageGrab.grab(bbox=bbox)
 
     def _click(self, x, y):
+        """激活当前游戏窗口，并在共享锁内移动鼠标和单击。"""
         """激活当前窗口，并在点击锁保护下操作鼠标。"""
         activate_window(self.hwnd, self.logger)
         with self.click_lock:
@@ -36,6 +40,7 @@ class WindowWorker:
             pyautogui.click()
 
     def _random_offset(self, name):
+        """根据 img.json 获取模板对应的随机点击偏移量。"""
         """读取 img.json 中的随机点击偏移。"""
         item = next((row for row in self.coordinates if row.get("name") == name), None)
         if item:
@@ -49,6 +54,7 @@ class WindowWorker:
         return random.randint(-offset, offset), random.randint(-offset, offset)
 
     def _stop_team_workers(self, reason):
+        """组队同步失败时中止协调器，并停止所有参与窗口。"""
         """同步失败时停止所有组队线程，避免部分窗口继续挑战。"""
         if self.team_coordinator:
             self.team_coordinator.abort(reason)
@@ -57,6 +63,7 @@ class WindowWorker:
         self.logger.error("组队流程中止：%s", reason)
 
     def _increment_game_count(self):
+        """增加当前窗口的挑战轮数，并将最新进度通知图形界面。"""
         """全员开局后，每个窗口各自增加一轮计数。"""
         with self.shared["lock"]:
             count = self.shared["counts"].get(self.hwnd, 0) + 1
@@ -67,6 +74,7 @@ class WindowWorker:
             progress_callback(self.hwnd, count)
 
     def _click_team_challenge(self):
+        """由队长重新识别挑战按钮并发起挑战，随后通知其他窗口。"""
         """全员准备后，队长重新匹配挑战按钮，再点击最新坐标。"""
         anchor_path = Path(self.cfg.image_dir) / self.cfg.anchor_image
         template = self.templates.get(anchor_path)
@@ -119,6 +127,7 @@ class WindowWorker:
         return False
 
     def _process_team_ready(self):
+        """登记当前窗口已准备状态，并等待队长统一发起本轮挑战。"""
         """窗口识别到准备标识后等待全员；只有队长执行挑战点击。"""
         if self.team_coordinator is None:
             self._stop_team_workers("组队协调器未初始化")
@@ -142,6 +151,7 @@ class WindowWorker:
         return True
 
     def _process_image(self, bbox, image_path, offset_x, offset_y):
+        """处理一次模板匹配结果，并按任务模式执行相应点击或同步操作。"""
         """匹配并处理模板；组队准备/开局/结束由协调器同步。"""
         template = self.templates.get(image_path)
         if template is None:
