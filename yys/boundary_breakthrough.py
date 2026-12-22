@@ -600,5 +600,8 @@ class BoundaryBreakthroughWorker:
                 "结界突破本次已完成 %s 次（目标上限 %s）",
                 completed, self.cfg.max_games,
             )
+            progress_callback = self.shared.get("progress_callback")
+            if progress_callback is not None:
+                progress_callback(self.hwnd, completed)
 
         self.logger.info("结界突破任务结束，共完成 %s 次挑战", completed)
