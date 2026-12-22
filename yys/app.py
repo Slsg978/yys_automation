@@ -12,7 +12,7 @@ from .window_manager import find_windows
 from .worker import WindowWorker
 
 
-def _keyboard_listener(controllers, logger, stop_event):
+def _keyboard_listener(controllers, logger, stop_event, external_stop_event=None):
     """全局快捷键：P 暂停、R 恢复、Q 停止所有窗口。"""
     logger.info("快捷键：P 暂停，R 恢复，Q 退出")
     while not stop_event.is_set():
@@ -20,6 +20,8 @@ def _keyboard_listener(controllers, logger, stop_event):
             if keyboard.is_pressed("q"):
                 logger.info("收到 Q，停止所有任务")
                 stop_event.set()
+                if external_stop_event is not None:
+                    external_stop_event.set()
                 for controller in controllers.values():
                     controller.stop()
                 return
@@ -98,7 +100,7 @@ def main(config=None, external_stop_event=None):
 
     listener = threading.Thread(
         target=_keyboard_listener,
-        args=(controllers, logger, stop_event),
+        args=(controllers, logger, stop_event, external_stop_event),
         name="KeyboardListener",
         daemon=True,
     )
