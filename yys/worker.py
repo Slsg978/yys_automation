@@ -62,6 +62,9 @@ class WindowWorker:
             count = self.shared["counts"].get(self.hwnd, 0) + 1
             self.shared["counts"][self.hwnd] = count
         self.logger.info("挑战计数 hwnd=%s：%s", self.hwnd, count)
+        progress_callback = self.shared.get("progress_callback")
+        if progress_callback is not None:
+            progress_callback(self.hwnd, count)
 
     def _click_team_challenge(self):
         """全员准备后，队长重新匹配挑战按钮，再点击最新坐标。"""
