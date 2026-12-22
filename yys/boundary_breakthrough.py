@@ -27,6 +27,7 @@ class BoundaryCard:
 
     @property
     def center(self):
+        """返回卡片矩形中心点在当前截图中的坐标。"""
         return self.x + self.width // 2, self.y + self.height // 2
 
 
@@ -270,6 +271,7 @@ class BoundaryBreakthroughWorker:
     """逐个挑战当前突破列表中的未突破对象。"""
 
     def __init__(self, win, config, controller, matcher, logger, click_lock, shared):
+        """保存窗口、配置、匹配器及线程控制对象，初始化模板缓存。"""
         self.win = win
         self.cfg = config
         self.controller = controller
@@ -282,14 +284,17 @@ class BoundaryBreakthroughWorker:
         self.coordinates = []
 
     def _bbox(self):
+        """获取当前游戏窗口在桌面屏幕中的边界坐标。"""
         from .window_manager import window_bbox
         return window_bbox(self.win)
 
     def _capture(self, bbox):
+        """截取指定窗口区域，返回 PIL 图片对象。"""
         from PIL import ImageGrab
         return ImageGrab.grab(bbox=bbox)
 
     def _click(self, x, y):
+        """激活游戏窗口，并在共享点击锁保护下执行鼠标单击。"""
         import pyautogui
         from .window_manager import activate_window
         activate_window(self.hwnd, self.logger)
@@ -298,6 +303,7 @@ class BoundaryBreakthroughWorker:
             pyautogui.click()
 
     def _offset(self, name):
+        """读取指定模板的随机点击偏移；未配置时使用默认偏移范围。"""
         item = next((row for row in self.coordinates if row.get("name") == name), None)
         if item:
             try:
@@ -309,6 +315,7 @@ class BoundaryBreakthroughWorker:
         return random.randint(-radius, radius), random.randint(-radius, radius)
 
     def _match(self, image_name, screenshot):
+        """匹配指定模板；匹配分数未达到阈值时返回空值。"""
         path = Path(self.cfg.image_dir) / image_name
         template = self.templates.get(path)
         if template is None:
@@ -468,6 +475,7 @@ class BoundaryBreakthroughWorker:
         return False
 
     def _load_resources(self):
+        """读取坐标配置并加载挑战按钮、结算按钮所需的模板图片。"""
         image_dir = Path(self.cfg.image_dir)
         if not image_dir.exists():
             raise FileNotFoundError("结界突破模板目录不存在：%s" % image_dir)
