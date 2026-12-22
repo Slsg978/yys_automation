@@ -9,8 +9,7 @@ from yys.boundary_breakthrough import detect_cards
 class BoundaryCardDetectionTests(unittest.TestCase):
     """验证结界卡片数量、排序和已突破状态识别。"""
     def _make_screen(self):
-        """生成包含五张不规则排列卡片的测试截图，其中两张带已突破标记。"""
-        """构造 2+3 个卡片的不规则行列布局，不使用固定 3x3。"""
+        """生成两行共五张卡片的测试截图，其中两张带有已突破标记。"""
         screen = np.full((720, 1280, 3), 45, dtype=np.uint8)
         rects = [
             (120, 160, 420, 145),
@@ -42,8 +41,7 @@ class BoundaryCardDetectionTests(unittest.TestCase):
 
 
     def test_detects_nine_small_cards_near_screen_edges(self):
-        """验证靠近屏幕边缘的小尺寸卡片不会被尺寸和位置筛选漏掉。"""
-        """较小卡片位于顶部/左右边缘时也应全部识别。"""
+        """验证靠近顶部和左右边缘的小尺寸卡片均能被完整识别。"""
         screen = np.full((720, 1280, 3), 52, dtype=np.uint8)
         xs = (20, 580, 1140)
         ys = (45, 325, 605)
