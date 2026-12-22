@@ -1,11 +1,32 @@
 """阴阳师自动化图形启动器：支持配置多个任务并按顺序执行。"""
+import logging
+import queue
 import threading
+import time
 import tkinter as tk
 from tkinter import ttk, messagebox
 from dataclasses import replace
 
 from .app import main
 from .config import AppConfig
+from .paths import resource_path
+
+
+class QueueLogHandler(logging.Handler):
+    """将后台日志线程安全地转发给 Tkinter 主线程。"""
+
+    def __init__(self, event_queue):
+        super().__init__()
+        self.event_queue = event_queue
+        # setup_logger 每个队列项都会重建文件/控制台 handler；
+        # 此 UI handler 要保留对象并在每次任务启动后重新挂载。
+        self._preserve_on_reset = True
+
+    def emit(self, record):
+        try:
+            self.event_queue.put(("log", self.format(record)))
+        except Exception:
+            self.handleError(record)
 
 
 TASKS = {
@@ -43,8 +64,8 @@ class AutomationLauncher:
     def __init__(self, root):
         self.root = root
         self.root.title("阴阳师自动化控制台")
-        self.root.geometry("700x800")
-        self.root.minsize(660, 740)
+        self.root.geometry("1240x860")
+        self.root.minsize(1080, 740)
         self.root.protocol("WM_DELETE_WINDOW", self._on_close)
 
         self.base_config = AppConfig.load()
@@ -52,6 +73,16 @@ class AutomationLauncher:
         self.stop_event = None
         self.pause_event = None
         self.task_queue = []
+        self.ui_events = queue.Queue()
+        self.ui_log_handler = QueueLogHandler(self.ui_events)
+        self.ui_log_handler.setFormatter(logging.Formatter(
+            "%(asctime)s [%(threadName)s] %(levelname)s: %(message)s",
+            "%H:%M:%S",
+        ))
+        self.current_task_index = None
+        self.current_task_started_at = None
+        self.current_task_window_counts = {}
+        self.queue_started_at = None
 
         self.task_var = tk.StringVar(value="原野火")
         self.games_var = tk.StringVar(value=str(self.base_config.max_games))
@@ -67,17 +98,75 @@ class AutomationLauncher:
 
         self._build_ui()
         self._update_task_description()
+        self.root.after(100, self._drain_ui_events)
 
     def _build_ui(self):
-        container = ttk.Frame(self.root, padding=18)
-        container.pack(fill=tk.BOTH, expand=True)
+        outer = ttk.Frame(self.root, padding=16)
+        outer.pack(fill=tk.BOTH, expand=True)
 
         ttk.Label(
-            container, text="阴阳师自动化控制台",
+            outer, text="阴阳师自动化控制台",
             font=("Microsoft YaHei UI", 16, "bold"),
         ).pack(anchor=tk.W)
 
-        ttk.Label(container, text="1. 配置任务").pack(anchor=tk.W, pady=(16, 6))
+        body = ttk.Frame(outer)
+        body.pack(fill=tk.BOTH, expand=True, pady=(12, 0))
+
+        # 左侧保留任务配置和队列，右侧独立显示实时日志及统计信息。
+        container = ttk.Frame(body)
+        container.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+
+        log_panel = ttk.LabelFrame(body, text="运行日志 / 执行详情", padding=8)
+        log_panel.pack(side=tk.RIGHT, fill=tk.BOTH, padx=(14, 0))
+        log_panel.configure(width=470)
+        log_panel.pack_propagate(False)
+
+        summary = ttk.LabelFrame(log_panel, text="本次执行统计", padding=8)
+        summary.pack(fill=tk.X, pady=(0, 8))
+        self.current_task_var = tk.StringVar(value="等待启动")
+        self.elapsed_var = tk.StringVar(value="00:00:00")
+        self.execution_count_var = tk.StringVar(value="0")
+        self.queue_summary_var = tk.StringVar(value="尚未执行")
+
+        ttk.Label(summary, text="当前任务：").grid(row=0, column=0, sticky=tk.W)
+        ttk.Label(summary, textvariable=self.current_task_var, width=24).grid(
+            row=0, column=1, sticky=tk.W
+        )
+        ttk.Label(summary, text="本次耗时：").grid(row=1, column=0, sticky=tk.W, pady=(5, 0))
+        ttk.Label(summary, textvariable=self.elapsed_var).grid(
+            row=1, column=1, sticky=tk.W, pady=(5, 0)
+        )
+        ttk.Label(summary, text="执行次数：").grid(row=2, column=0, sticky=tk.W, pady=(5, 0))
+        ttk.Label(summary, textvariable=self.execution_count_var).grid(
+            row=2, column=1, sticky=tk.W, pady=(5, 0)
+        )
+        ttk.Label(summary, text="工作流汇总：").grid(row=3, column=0, sticky=tk.W, pady=(5, 0))
+        ttk.Label(
+            summary, textvariable=self.queue_summary_var, wraplength=330
+        ).grid(row=3, column=1, sticky=tk.W, pady=(5, 0))
+
+        log_toolbar = ttk.Frame(log_panel)
+        log_toolbar.pack(fill=tk.X, pady=(0, 5))
+        ttk.Label(log_toolbar, text="实时运行输出").pack(side=tk.LEFT)
+        ttk.Button(log_toolbar, text="清空日志", command=self._clear_logs).pack(
+            side=tk.RIGHT
+        )
+
+        log_text_frame = ttk.Frame(log_panel)
+        log_text_frame.pack(fill=tk.BOTH, expand=True)
+        self.log_text = tk.Text(
+            log_text_frame, wrap=tk.WORD, state=tk.DISABLED,
+            font=("Consolas", 9), background="#101820", foreground="#D7E2EA",
+            insertbackground="#FFFFFF", padx=8, pady=8,
+        )
+        self.log_text.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        log_scrollbar = ttk.Scrollbar(
+            log_text_frame, orient=tk.VERTICAL, command=self.log_text.yview
+        )
+        log_scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
+        self.log_text.configure(yscrollcommand=log_scrollbar.set)
+
+        ttk.Label(container, text="1. 配置任务").pack(anchor=tk.W, pady=(4, 6))
         self.task_combo = ttk.Combobox(
             container, textvariable=self.task_var, values=list(TASKS.keys()),
             state="readonly", font=("Microsoft YaHei UI", 10),
@@ -232,7 +321,7 @@ class AutomationLauncher:
         task = TASKS[task_name]
         config = replace(self.base_config)
         config.task_mode = task["task_mode"]
-        config.image_dir = task["image_dir"]
+        config.image_dir = str(resource_path(task["image_dir"]))
         config.max_games = max_games
         config.time_per_game = time_per_game
         config.is_team = bool(self.team_var.get())
@@ -329,37 +418,154 @@ class AutomationLauncher:
         )
         self.worker_thread.start()
 
+    @staticmethod
+    def _format_elapsed(seconds):
+        """将秒数格式化为 HH:MM:SS。"""
+        total = max(0, int(seconds))
+        hours, remainder = divmod(total, 3600)
+        minutes, seconds = divmod(remainder, 60)
+        return "%02d:%02d:%02d" % (hours, minutes, seconds)
+
     def _set_status(self, value):
+        # 后台线程不直接访问 Tk 控件，只向主线程事件队列写消息。
+        self.ui_events.put(("status", value))
+
+    def _append_log_text(self, message):
+        self.log_text.configure(state=tk.NORMAL)
+        self.log_text.insert(tk.END, message + "\n")
+        # 长时间挂机时限制 UI 文本行数，完整日志仍保存在 logs/clicker.log。
+        line_count = int(self.log_text.index("end-1c").split(".")[0])
+        if line_count > 3000:
+            self.log_text.delete("1.0", "%d.0" % (line_count - 2000))
+        self.log_text.see(tk.END)
+        self.log_text.configure(state=tk.DISABLED)
+
+    def _clear_logs(self):
+        self.log_text.configure(state=tk.NORMAL)
+        self.log_text.delete("1.0", tk.END)
+        self.log_text.configure(state=tk.DISABLED)
+
+    def _drain_ui_events(self):
+        """由 Tk 主线程刷新日志、任务计数和耗时，避免跨线程操作控件。"""
         try:
-            self.root.after(0, lambda message=value: self.status_var.set(message))
+            while True:
+                event = self.ui_events.get_nowait()
+                event_type = event[0]
+
+                if event_type == "log":
+                    self._append_log_text(event[1])
+                elif event_type == "status":
+                    self.status_var.set(event[1])
+                elif event_type == "queue_start":
+                    self.queue_started_at = event[1]
+                    self.queue_summary_var.set("工作流运行中")
+                elif event_type == "task_start":
+                    _, index, name, started_at = event
+                    self.current_task_index = index
+                    self.current_task_started_at = started_at
+                    self.current_task_window_counts = {}
+                    self.current_task_var.set("%s（%s）" % (name, index))
+                    self.elapsed_var.set("00:00:00")
+                    self.execution_count_var.set("0")
+                    self._append_log_text("========== 开始任务 %s：%s ==========" % (index, name))
+                elif event_type == "progress":
+                    _, index, hwnd, count = event
+                    if index == self.current_task_index:
+                        self.current_task_window_counts[hwnd] = count
+                        # 组队窗口会各自上报同一轮，只取最大轮数，避免重复累计。
+                        self.execution_count_var.set(
+                            str(max(self.current_task_window_counts.values(), default=0))
+                        )
+                elif event_type == "task_done":
+                    _, index, name, duration, count, succeeded = event
+                    self.current_task_index = index
+                    self.current_task_started_at = None
+                    self.elapsed_var.set(self._format_elapsed(duration))
+                    self.execution_count_var.set(str(count))
+                    result_text = "正常结束" if succeeded else "未正常完成"
+                    self._append_log_text(
+                        "任务汇总：%s | %s | 执行次数：%s | 耗时：%s"
+                        % (name, result_text, count, self._format_elapsed(duration))
+                    )
+                elif event_type == "queue_done":
+                    _, completed, total, duration, executions, succeeded = event
+                    self.queue_summary_var.set(
+                        "%s/%s 项完成；总耗时 %s；执行 %s 次；%s"
+                        % (
+                            completed, total, self._format_elapsed(duration),
+                            executions, "全部完成" if succeeded else "未全部完成",
+                        )
+                    )
+                elif event_type == "error":
+                    messagebox.showerror("任务异常", event[1])
+                elif event_type == "queue_finished":
+                    self._queue_finished()
+        except queue.Empty:
+            pass
+        except tk.TclError:
+            return
+
+        if self.current_task_started_at is not None:
+            self.elapsed_var.set(
+                self._format_elapsed(time.monotonic() - self.current_task_started_at)
+            )
+        try:
+            self.root.after(100, self._drain_ui_events)
         except tk.TclError:
             pass
 
     def _run_queue(self, queue_snapshot, stop_event, shutdown_after_queue=False):
-        """串行执行队列；只有所有任务正常完成且未收到停止命令才允许关机。"""
+        """串行执行队列，并统计每项任务耗时与实际完成次数。"""
         total = len(queue_snapshot)
         completed = 0
+        total_executions = 0
         workflow_succeeded = False
+        queue_started = time.monotonic()
+        self.ui_events.put(("queue_start", queue_started))
         try:
             for index, item in enumerate(queue_snapshot, 1):
                 if stop_event.is_set():
                     break
+
+                task_started = time.monotonic()
+                progress_counts = {}
+                progress_lock = threading.Lock()
+                self.ui_events.put(("task_start", index, item["name"], task_started))
                 self._set_status(
                     "正在执行第 %s/%s 项：%s" % (index, total, item["name"])
                 )
+
+                def on_progress(hwnd, count, task_index=index):
+                    with progress_lock:
+                        progress_counts[hwnd] = count
+                    self.ui_events.put(("progress", task_index, hwnd, count))
+
                 result = main(
                     config=item["config"],
                     external_stop_event=stop_event,
                     external_pause_event=self.pause_event,
+                    ui_log_handler=self.ui_log_handler,
+                    progress_callback=on_progress,
                 )
+                duration = time.monotonic() - task_started
+                with progress_lock:
+                    task_executions = max(progress_counts.values(), default=0)
+                total_executions += task_executions
+                succeeded = result is True and not stop_event.is_set()
+                self.ui_events.put((
+                    "task_done", index, item["name"], duration,
+                    task_executions, succeeded,
+                ))
+
                 if stop_event.is_set():
                     break
                 # main 返回 False 表示任务启动校验失败或工作线程发生异常。
-                if result is not True:
+                if not succeeded:
                     self._set_status(
                         "任务 %s 未正常完成，已取消后续队列及自动关机" % item["name"]
                     )
                     break
+
                 completed += 1
                 self._set_status(
                     "已完成第 %s/%s 项：%s，准备执行下一项" % (
@@ -367,10 +573,15 @@ class AutomationLauncher:
                     )
                 )
 
+            workflow_succeeded = completed == total and not stop_event.is_set()
+            queue_duration = time.monotonic() - queue_started
+            self.ui_events.put((
+                "queue_done", completed, total, queue_duration,
+                total_executions, workflow_succeeded,
+            ))
             if stop_event.is_set():
                 self._set_status("队列已停止，完成 %s/%s 项" % (completed, total))
-            elif completed == total:
-                workflow_succeeded = True
+            elif workflow_succeeded:
                 self._set_status("队列执行完毕，共完成 %s 项任务" % completed)
             else:
                 self._set_status(
@@ -378,20 +589,12 @@ class AutomationLauncher:
                 )
         except Exception as exc:
             self._set_status("队列异常停止：%s" % exc)
-            try:
-                self.root.after(
-                    0, lambda error=exc: messagebox.showerror("任务异常", str(error))
-                )
-            except tk.TclError:
-                pass
+            self.ui_events.put(("error", str(exc)))
         finally:
             # 关机选项在启动队列时已快照，执行过程中无法被误改。
             if workflow_succeeded and shutdown_after_queue and not stop_event.is_set():
                 self._schedule_shutdown(stop_event)
-            try:
-                self.root.after(0, self._queue_finished)
-            except tk.TclError:
-                pass
+            self.ui_events.put(("queue_finished",))
 
     def _schedule_shutdown(self, stop_event):
         """在 Windows 上安排 60 秒后关机，留出取消时间。"""
