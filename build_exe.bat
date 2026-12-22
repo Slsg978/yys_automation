@@ -23,6 +23,7 @@ if not exist ".venv\Scripts\python.exe" (
     )
 )
 
+REM 激活本项目独立的 Python 环境，避免污染系统 Python。
 call ".venv\Scripts\activate.bat"
 if errorlevel 1 (
     echo [错误] 虚拟环境激活失败。
@@ -31,20 +32,24 @@ if errorlevel 1 (
 )
 
 echo [2/5] 正在安装项目运行依赖和打包依赖...
+REM 更新 pip 后安装运行程序和打包工具所需的全部依赖。
 python -m pip install --upgrade pip
 if errorlevel 1 goto :failed
 python -m pip install -r requirements-build.txt
 if errorlevel 1 goto :failed
 
 echo [3/5] 正在清理上一次构建产生的文件...
+REM 删除旧构建缓存和旧发布目录，避免残留文件混入本次结果。
 if exist "build" rmdir /s /q "build"
 if exist "dist\YysAutomation" rmdir /s /q "dist\YysAutomation"
 
 echo [4/5] 正在生成 Windows 程序...
+REM 按项目 spec 文件生成包含图片模板和依赖库的目录式程序。
 python -m PyInstaller --noconfirm --clean yys_automation.spec
 if errorlevel 1 goto :failed
 
 echo [5/5] 正在复制可编辑配置文件...
+REM 将可由用户自行修改的配置文件复制到 exe 同级目录。
 copy /Y "config.json" "dist\YysAutomation\config.json" >nul
 if errorlevel 1 goto :failed
 if not exist "dist\YysAutomation\logs" mkdir "dist\YysAutomation\logs"
