@@ -114,10 +114,10 @@ class AutomationLauncher:
         ttk.Label(self.mark_frame, text="标记阵营").grid(row=0, column=0, padx=8, pady=8, sticky=tk.W)
         self.mark_side_combo = ttk.Combobox(self.mark_frame, textvariable=self.mark_side_var, values=["敌方", "己方"], state="readonly", width=10)
         self.mark_side_combo.grid(row=0, column=1, padx=8, pady=8, sticky=tk.W)
-        ttk.Label(self.mark_frame, text="角色位置（从左到右）").grid(row=0, column=2, padx=8, pady=8, sticky=tk.W)
-        self.mark_position_combo = ttk.Combobox(self.mark_frame, textvariable=self.mark_position_var, values=[str(i) for i in range(1, 9)], state="readonly", width=5)
+        ttk.Label(self.mark_frame, text="角色位置（按截图六人编号）").grid(row=0, column=2, padx=8, pady=8, sticky=tk.W)
+        self.mark_position_combo = ttk.Combobox(self.mark_frame, textvariable=self.mark_position_var, values=[str(i) for i in range(1, 7)], state="readonly", width=5)
         self.mark_position_combo.grid(row=0, column=3, padx=8, pady=8, sticky=tk.W)
-        ttk.Label(self.mark_frame, text="每方单选；按当前战斗画面血条位置动态定位角色。", foreground="#666666").grid(row=1, column=0, columnspan=4, padx=8, pady=(0, 8), sticky=tk.W)
+        ttk.Label(self.mark_frame, text="每方单选；按详情页面六人阵型点击角色主体，不点击右下角头像。", foreground="#666666").grid(row=1, column=0, columnspan=4, padx=8, pady=(0, 8), sticky=tk.W)
 
 
         ttk.Button(
