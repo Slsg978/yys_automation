@@ -1,0 +1,25 @@
+{
+  "window_titles": [
+    "阴阳师-MuMu模拟器专版"
+  ],
+  "image_dir": "img/yuanyehuo",
+  "max_games": 1000,
+  "time_per_game": 17,
+  "is_team": false,
+  "click_retries": 3,
+  "click_retry_interval": 0.2,
+  "scan_interval": 0.3,
+  "default_random_offset": 40,
+  "anchor_image": "tiaozhan.png",
+  "match": {
+    "threshold": 0.7,
+    "scale_min": 0.5,
+    "scale_max": 1.8,
+    "coarse_step": 0.15,
+    "fine_range": 0.06,
+    "fine_step": 0.03,
+    "min_template_size": 8,
+    "screen_scale": 0.5,
+    "refine_radius": 80
+  }
+}

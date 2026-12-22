@@ -1,0 +1,651 @@
+11:56:54 [MainThread] INFO: 找到窗口：阴阳师-MuMu模拟器专版 hwnd=199402
+11:56:54 [KeyboardListener] INFO: 快捷键：P 暂停，R 恢复，Q 退出
+11:56:54 [Window-199402] INFO: 开始处理窗口 阴阳师-MuMu模拟器专版 hwnd=199402
+11:56:54 [Window-199402] INFO: 已缓存 3 张模板图片
+11:56:55 [Window-199402] INFO: 匹配 shengli_2.png score=0.984 scale=(1.010, 0.980)
+11:56:57 [Window-199402] INFO: 匹配 tiaozhan.png score=0.955 scale=(1.010, 1.010)
+11:56:58 [Window-199402] INFO: 挑战计数 hwnd=199402：1
+11:57:16 [Window-199402] INFO: 匹配 shengli_1.png score=0.703 scale=(0.920, 0.470)
+11:57:18 [Window-199402] INFO: 匹配 shengli_1.png score=0.990 scale=(1.010, 1.010)
+11:57:19 [Window-199402] INFO: 匹配 shengli_2.png score=0.728 scale=(0.980, 1.040)
+11:57:23 [Window-199402] INFO: 匹配 shengli_2.png score=0.984 scale=(1.010, 0.980)
+11:57:25 [Window-199402] INFO: 匹配 tiaozhan.png score=0.955 scale=(1.010, 1.010)
+11:57:26 [Window-199402] INFO: 挑战计数 hwnd=199402：2
+11:57:47 [Window-199402] INFO: 匹配 shengli_1.png score=0.990 scale=(1.010, 1.010)
+11:57:48 [Window-199402] INFO: 匹配 shengli_2.png score=0.984 scale=(1.010, 0.980)
+11:57:51 [Window-199402] INFO: 匹配 tiaozhan.png score=0.955 scale=(1.010, 1.010)
+11:57:52 [Window-199402] INFO: 挑战计数 hwnd=199402：3
+11:58:13 [Window-199402] INFO: 匹配 shengli_1.png score=0.990 scale=(1.010, 1.010)
+11:58:14 [Window-199402] INFO: 匹配 shengli_2.png score=0.984 scale=(1.010, 0.980)
+11:58:17 [Window-199402] INFO: 匹配 tiaozhan.png score=0.955 scale=(1.010, 1.010)
+11:58:18 [Window-199402] INFO: 挑战计数 hwnd=199402：4
+11:58:38 [Window-199402] INFO: 匹配 shengli_1.png score=0.967 scale=(0.560, 0.560)
+11:58:40 [Window-199402] INFO: 匹配 shengli_2.png score=0.984 scale=(1.010, 0.980)
+11:58:42 [Window-199402] INFO: 匹配 tiaozhan.png score=0.955 scale=(1.010, 1.010)
+11:58:44 [Window-199402] INFO: 挑战计数 hwnd=199402：5
+11:58:58 [KeyboardListener] INFO: 收到 Q，停止所有任务
+11:59:01 [MainThread] INFO: 所有任务结束
+11:59:33 [MainThread] INFO: 找到窗口：阴阳师-MuMu模拟器专版 hwnd=199402
+11:59:33 [KeyboardListener] INFO: 快捷键：P 暂停，R 恢复，Q 退出
+11:59:33 [Window-199402] INFO: 开始处理窗口 阴阳师-MuMu模拟器专版 hwnd=199402
+11:59:34 [Window-199402] INFO: 已缓存 3 张模板图片
+11:59:34 [Window-199402] INFO: 匹配 shengli_1.png score=0.717 scale=(0.440, 0.440)
+11:59:42 [Window-199402] INFO: 匹配 shengli_1.png score=0.738 scale=(1.220, 0.980)
+11:59:44 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+11:59:45 [Window-199402] INFO: 挑战计数 hwnd=199402：1
+12:00:05 [Window-199402] INFO: 匹配 shengli_1.png score=0.986 scale=(0.770, 0.770)
+12:00:08 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:00:10 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:00:11 [Window-199402] INFO: 挑战计数 hwnd=199402：2
+12:00:32 [Window-199402] INFO: 匹配 shengli_1.png score=0.993 scale=(1.130, 1.130)
+12:00:35 [Window-199402] INFO: 匹配 shengli_1.png score=0.702 scale=(0.920, 0.770)
+12:00:37 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:00:38 [Window-199402] INFO: 挑战计数 hwnd=199402：3
+12:00:58 [Window-199402] INFO: 匹配 shengli_1.png score=0.990 scale=(1.010, 1.010)
+12:01:01 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:01:03 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:01:04 [Window-199402] INFO: 挑战计数 hwnd=199402：4
+12:01:27 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:09:30 [MainThread] INFO: 找到窗口：阴阳师-MuMu模拟器专版 hwnd=199402
+12:09:30 [KeyboardListener] INFO: 快捷键：P 暂停，R 恢复，Q 退出
+12:09:30 [Window-199402] INFO: 开始处理窗口 阴阳师-MuMu模拟器专版 hwnd=199402
+12:09:31 [Window-199402] INFO: 已缓存 3 张模板图片
+12:09:39 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:09:40 [Window-199402] INFO: 挑战计数 hwnd=199402：1
+12:10:00 [Window-199402] INFO: 匹配 shengli_1.png score=0.987 scale=(1.160, 1.160)
+12:10:01 [Window-199402] INFO: 匹配 shengli_2.png score=0.720 scale=(1.130, 1.130)
+12:10:04 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:10:05 [Window-199402] INFO: 挑战计数 hwnd=199402：2
+12:10:22 [Window-199402] INFO: 匹配 shengli_1.png score=0.710 scale=(0.950, 0.770)
+12:10:25 [Window-199402] INFO: 匹配 shengli_1.png score=0.987 scale=(0.770, 0.770)
+12:10:28 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:10:30 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:10:31 [Window-199402] INFO: 挑战计数 hwnd=199402：3
+12:10:51 [Window-199402] INFO: 匹配 shengli_1.png score=0.983 scale=(0.830, 0.830)
+12:10:54 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:10:56 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:10:57 [Window-199402] INFO: 挑战计数 hwnd=199402：4
+12:11:15 [Window-199402] INFO: 匹配 shengli_1.png score=0.717 scale=(1.370, 0.440)
+12:11:19 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.130, 1.130)
+12:11:21 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:11:23 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:11:25 [Window-199402] INFO: 挑战计数 hwnd=199402：5
+12:11:44 [Window-199402] INFO: 匹配 shengli_1.png score=0.986 scale=(0.770, 0.770)
+12:11:47 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:11:49 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:11:51 [Window-199402] INFO: 挑战计数 hwnd=199402：6
+12:12:12 [Window-199402] INFO: 匹配 shengli_1.png score=0.990 scale=(1.130, 1.130)
+12:12:15 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:12:17 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:12:19 [Window-199402] INFO: 挑战计数 hwnd=199402：7
+12:12:38 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(0.890, 0.860)
+12:12:41 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:12:43 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:12:45 [Window-199402] INFO: 挑战计数 hwnd=199402：8
+12:13:04 [Window-199402] INFO: 匹配 shengli_1.png score=0.991 scale=(1.010, 1.010)
+12:13:06 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:13:09 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:13:10 [Window-199402] INFO: 挑战计数 hwnd=199402：9
+12:13:32 [Window-199402] INFO: 匹配 shengli_1.png score=0.990 scale=(1.010, 1.010)
+12:13:35 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:13:37 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:13:38 [Window-199402] INFO: 挑战计数 hwnd=199402：10
+12:13:58 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(0.860, 0.860)
+12:14:01 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:14:03 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:14:04 [Window-199402] INFO: 挑战计数 hwnd=199402：11
+12:14:22 [Window-199402] INFO: 匹配 shengli_1.png score=0.705 scale=(0.800, 0.530)
+12:14:24 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.130, 1.130)
+12:14:26 [Window-199402] INFO: 匹配 shengli_2.png score=0.708 scale=(1.010, 1.520)
+12:14:28 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:14:29 [Window-199402] INFO: 挑战计数 hwnd=199402：12
+12:14:49 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.010, 1.010)
+12:14:52 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:14:54 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:14:55 [Window-199402] INFO: 挑战计数 hwnd=199402：13
+12:15:15 [Window-199402] INFO: 匹配 shengli_1.png score=0.987 scale=(0.920, 0.920)
+12:15:18 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:15:20 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:15:22 [Window-199402] INFO: 挑战计数 hwnd=199402：14
+12:15:43 [Window-199402] INFO: 匹配 shengli_1.png score=0.982 scale=(0.530, 0.530)
+12:15:46 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:15:48 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:15:50 [Window-199402] INFO: 挑战计数 hwnd=199402：15
+12:16:11 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.100, 1.100)
+12:16:14 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:16:16 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:16:18 [Window-199402] INFO: 挑战计数 hwnd=199402：16
+12:16:37 [Window-199402] INFO: 匹配 shengli_1.png score=0.991 scale=(1.070, 1.070)
+12:16:38 [Window-199402] INFO: 匹配 shengli_2.png score=0.786 scale=(1.100, 1.130)
+12:16:41 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:16:42 [Window-199402] INFO: 挑战计数 hwnd=199402：17
+12:17:00 [Window-199402] INFO: 匹配 shengli_1.png score=0.709 scale=(0.620, 0.470)
+12:17:04 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.130, 1.130)
+12:17:07 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:17:09 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:17:11 [Window-199402] INFO: 挑战计数 hwnd=199402：18
+12:17:30 [Window-199402] INFO: 匹配 shengli_1.png score=0.990 scale=(1.130, 1.130)
+12:17:33 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:17:35 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:17:37 [Window-199402] INFO: 挑战计数 hwnd=199402：19
+12:17:58 [Window-199402] INFO: 匹配 shengli_1.png score=0.992 scale=(1.130, 1.130)
+12:18:00 [Window-199402] INFO: 匹配 shengli_1.png score=0.704 scale=(0.920, 0.770)
+12:18:02 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:18:04 [Window-199402] INFO: 挑战计数 hwnd=199402：20
+12:18:21 [Window-199402] INFO: 匹配 shengli_1.png score=0.713 scale=(0.920, 0.560)
+12:18:24 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.130, 1.130)
+12:18:27 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:18:29 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:18:30 [Window-199402] INFO: 挑战计数 hwnd=199402：21
+12:18:50 [Window-199402] INFO: 匹配 shengli_1.png score=0.983 scale=(0.740, 0.710)
+12:18:53 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:18:55 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:18:57 [Window-199402] INFO: 挑战计数 hwnd=199402：22
+12:19:16 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.130, 1.130)
+12:19:19 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:19:21 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:19:23 [Window-199402] INFO: 挑战计数 hwnd=199402：23
+12:19:43 [Window-199402] INFO: 匹配 shengli_1.png score=0.990 scale=(0.680, 0.680)
+12:19:46 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:19:48 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:19:49 [Window-199402] INFO: 挑战计数 hwnd=199402：24
+12:20:11 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.130, 1.130)
+12:20:12 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:20:15 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:20:16 [Window-199402] INFO: 挑战计数 hwnd=199402：25
+12:20:34 [Window-199402] INFO: 匹配 shengli_1.png score=0.714 scale=(0.920, 0.530)
+12:20:36 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.130, 1.130)
+12:20:40 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:20:42 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:20:43 [Window-199402] INFO: 挑战计数 hwnd=199402：26
+12:21:01 [Window-199402] INFO: 匹配 shengli_1.png score=0.708 scale=(0.830, 0.530)
+12:21:03 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.130, 1.130)
+12:21:06 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:21:08 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:21:10 [Window-199402] INFO: 挑战计数 hwnd=199402：27
+12:21:32 [Window-199402] INFO: 匹配 shengli_2.png score=0.742 scale=(1.130, 1.070)
+12:21:34 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:21:36 [Window-199402] INFO: 挑战计数 hwnd=199402：28
+12:21:56 [Window-199402] INFO: 匹配 shengli_1.png score=0.961 scale=(0.590, 0.560)
+12:21:59 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:22:01 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:22:02 [Window-199402] INFO: 挑战计数 hwnd=199402：29
+12:22:20 [Window-199402] INFO: 匹配 shengli_1.png score=0.711 scale=(0.860, 0.530)
+12:22:22 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.130, 1.130)
+12:22:26 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:22:28 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:22:29 [Window-199402] INFO: 挑战计数 hwnd=199402：30
+12:22:51 [Window-199402] INFO: 匹配 shengli_2.png score=0.819 scale=(1.100, 1.160)
+12:22:54 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:22:55 [Window-199402] INFO: 挑战计数 hwnd=199402：31
+12:23:17 [Window-199402] INFO: 匹配 shengli_1.png score=0.985 scale=(0.980, 0.950)
+12:23:19 [Window-199402] INFO: 匹配 shengli_1.png score=0.731 scale=(0.470, 0.530)
+12:23:21 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:23:23 [Window-199402] INFO: 挑战计数 hwnd=199402：32
+12:23:44 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.130, 1.130)
+12:23:46 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:23:48 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:23:50 [Window-199402] INFO: 挑战计数 hwnd=199402：33
+12:24:09 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.130, 1.130)
+12:24:13 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:24:15 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:24:16 [Window-199402] INFO: 挑战计数 hwnd=199402：34
+12:24:34 [Window-199402] INFO: 匹配 shengli_1.png score=0.709 scale=(0.440, 0.680)
+12:24:36 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.130, 1.130)
+12:24:39 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:24:42 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:24:43 [Window-199402] INFO: 挑战计数 hwnd=199402：35
+12:25:03 [Window-199402] INFO: 匹配 shengli_1.png score=0.991 scale=(1.070, 1.070)
+12:25:05 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:25:06 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:25:08 [Window-199402] INFO: 挑战计数 hwnd=199402：36
+12:25:28 [Window-199402] INFO: 匹配 shengli_1.png score=0.988 scale=(1.100, 1.100)
+12:25:31 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:25:33 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:25:34 [Window-199402] INFO: 挑战计数 hwnd=199402：37
+12:25:54 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.190, 1.160)
+12:25:57 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:25:59 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:26:00 [Window-199402] INFO: 挑战计数 hwnd=199402：38
+12:26:18 [Window-199402] INFO: 匹配 shengli_1.png score=0.733 scale=(0.440, 0.650)
+12:26:21 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.130, 1.130)
+12:26:22 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:26:25 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:26:26 [Window-199402] INFO: 挑战计数 hwnd=199402：39
+12:26:44 [Window-199402] INFO: 匹配 shengli_1.png score=0.713 scale=(0.830, 0.530)
+12:26:46 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.130, 1.130)
+12:26:49 [Window-199402] INFO: 匹配 shengli_1.png score=0.702 scale=(0.950, 0.770)
+12:26:51 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:26:52 [Window-199402] INFO: 挑战计数 hwnd=199402：40
+12:27:12 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(0.770, 0.770)
+12:27:15 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:27:17 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:27:19 [Window-199402] INFO: 挑战计数 hwnd=199402：41
+12:27:38 [Window-199402] INFO: 匹配 shengli_1.png score=0.990 scale=(0.920, 0.920)
+12:27:41 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:27:43 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:27:45 [Window-199402] INFO: 挑战计数 hwnd=199402：42
+12:28:05 [Window-199402] INFO: 匹配 shengli_1.png score=0.980 scale=(0.620, 0.620)
+12:28:08 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:28:10 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:28:11 [Window-199402] INFO: 挑战计数 hwnd=199402：43
+12:28:33 [Window-199402] INFO: 匹配 shengli_1.png score=0.992 scale=(1.130, 1.130)
+12:28:34 [Window-199402] INFO: 匹配 shengli_2.png score=0.754 scale=(1.130, 1.070)
+12:28:37 [Window-199402] INFO: 匹配 shengli_1.png score=0.701 scale=(0.560, 0.560)
+12:28:43 [Window-199402] INFO: 匹配 shengli_1.png score=0.703 scale=(0.500, 0.590)
+12:28:46 [Window-199402] INFO: 匹配 shengli_1.png score=0.710 scale=(0.740, 0.560)
+12:28:54 [Window-199402] INFO: 匹配 shengli_1.png score=0.717 scale=(1.370, 0.440)
+12:28:59 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.130, 1.130)
+12:29:02 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:29:04 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:29:06 [Window-199402] INFO: 挑战计数 hwnd=199402：44
+12:29:28 [Window-199402] INFO: 匹配 shengli_2.png score=0.761 scale=(1.100, 1.130)
+12:29:32 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:29:34 [Window-199402] INFO: 挑战计数 hwnd=199402：45
+12:29:53 [Window-199402] INFO: 匹配 shengli_1.png score=0.991 scale=(1.070, 1.070)
+12:29:56 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:29:58 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:30:00 [Window-199402] INFO: 挑战计数 hwnd=199402：46
+12:30:18 [Window-199402] INFO: 匹配 shengli_1.png score=0.704 scale=(0.950, 0.710)
+12:30:20 [Window-199402] INFO: 匹配 shengli_1.png score=0.990 scale=(1.100, 1.100)
+12:30:23 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:30:25 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:30:27 [Window-199402] INFO: 挑战计数 hwnd=199402：47
+12:30:46 [Window-199402] INFO: 匹配 shengli_1.png score=0.990 scale=(1.010, 1.010)
+12:30:50 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:30:52 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:30:53 [Window-199402] INFO: 挑战计数 hwnd=199402：48
+12:31:13 [Window-199402] INFO: 匹配 shengli_1.png score=0.961 scale=(0.590, 0.560)
+12:31:16 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:31:18 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:31:19 [Window-199402] INFO: 挑战计数 hwnd=199402：49
+12:31:39 [Window-199402] INFO: 匹配 shengli_1.png score=0.990 scale=(1.100, 1.100)
+12:31:42 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:31:44 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:31:46 [Window-199402] INFO: 挑战计数 hwnd=199402：50
+12:32:03 [Window-199402] INFO: 匹配 shengli_1.png score=0.706 scale=(0.800, 0.530)
+12:32:06 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.130, 1.130)
+12:32:07 [Window-199402] INFO: 匹配 shengli_2.png score=0.724 scale=(1.100, 1.070)
+12:32:09 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:32:11 [Window-199402] INFO: 挑战计数 hwnd=199402：51
+12:32:33 [Window-199402] INFO: 匹配 shengli_2.png score=0.717 scale=(1.100, 1.100)
+12:32:37 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:32:39 [Window-199402] INFO: 挑战计数 hwnd=199402：52
+12:33:01 [Window-199402] INFO: 匹配 shengli_2.png score=0.721 scale=(1.130, 0.950)
+12:33:04 [Window-199402] INFO: 匹配 shengli_1.png score=0.704 scale=(0.530, 0.590)
+12:33:10 [Window-199402] INFO: 匹配 shengli_1.png score=0.708 scale=(0.500, 0.590)
+12:33:15 [Window-199402] INFO: 匹配 shengli_1.png score=0.716 scale=(1.370, 0.440)
+12:33:28 [Window-199402] INFO: 匹配 shengli_2.png score=0.762 scale=(1.100, 1.130)
+12:33:32 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:33:33 [Window-199402] INFO: 挑战计数 hwnd=199402：53
+12:33:56 [Window-199402] INFO: 匹配 shengli_2.png score=0.756 scale=(1.130, 1.010)
+12:33:58 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:34:00 [Window-199402] INFO: 挑战计数 hwnd=199402：54
+12:34:17 [Window-199402] INFO: 匹配 shengli_1.png score=0.714 scale=(0.920, 0.560)
+12:34:20 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.130, 1.130)
+12:34:23 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:34:25 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:34:26 [Window-199402] INFO: 挑战计数 hwnd=199402：55
+12:34:46 [Window-199402] INFO: 匹配 shengli_1.png score=0.970 scale=(0.590, 0.560)
+12:34:48 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:34:50 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:34:51 [Window-199402] INFO: 挑战计数 hwnd=199402：56
+12:35:14 [Window-199402] INFO: 匹配 shengli_2.png score=0.772 scale=(1.100, 1.130)
+12:35:17 [Window-199402] INFO: 匹配 shengli_1.png score=0.702 scale=(0.560, 0.560)
+12:35:19 [Window-199402] INFO: 匹配 shengli_1.png score=0.702 scale=(0.710, 0.530)
+12:35:40 [Window-199402] INFO: 匹配 shengli_2.png score=0.739 scale=(1.130, 1.010)
+12:35:42 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:35:44 [Window-199402] INFO: 挑战计数 hwnd=199402：57
+12:36:03 [Window-199402] INFO: 匹配 shengli_1.png score=0.990 scale=(0.920, 0.920)
+12:36:07 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:36:09 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:36:10 [Window-199402] INFO: 挑战计数 hwnd=199402：58
+12:36:30 [Window-199402] INFO: 匹配 shengli_1.png score=0.994 scale=(1.130, 1.130)
+12:36:31 [Window-199402] INFO: 匹配 shengli_2.png score=0.750 scale=(1.100, 1.070)
+12:36:33 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:36:35 [Window-199402] INFO: 挑战计数 hwnd=199402：59
+12:36:53 [Window-199402] INFO: 匹配 shengli_1.png score=0.718 scale=(0.440, 0.680)
+12:36:55 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.130, 1.130)
+12:36:58 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:37:00 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:37:02 [Window-199402] INFO: 挑战计数 hwnd=199402：60
+12:37:21 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(0.920, 0.920)
+12:37:24 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:37:26 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:37:28 [Window-199402] INFO: 挑战计数 hwnd=199402：61
+12:37:45 [Window-199402] INFO: 匹配 shengli_1.png score=0.702 scale=(0.500, 0.620)
+12:37:48 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.130, 1.130)
+12:37:51 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:37:53 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:37:55 [Window-199402] INFO: 挑战计数 hwnd=199402：62
+12:38:14 [Window-199402] INFO: 匹配 shengli_1.png score=0.714 scale=(0.440, 0.950)
+12:38:17 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.130, 1.130)
+12:38:20 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:38:22 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:38:24 [Window-199402] INFO: 挑战计数 hwnd=199402：63
+12:38:41 [Window-199402] INFO: 匹配 shengli_1.png score=0.704 scale=(0.980, 0.560)
+12:38:44 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.130, 1.130)
+12:38:47 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:38:49 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:38:50 [Window-199402] INFO: 挑战计数 hwnd=199402：64
+12:39:08 [Window-199402] INFO: 匹配 shengli_1.png score=0.704 scale=(0.980, 0.560)
+12:39:11 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.130, 1.130)
+12:39:14 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:39:16 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:39:17 [Window-199402] INFO: 挑战计数 hwnd=199402：65
+12:39:39 [Window-199402] INFO: 匹配 shengli_2.png score=0.754 scale=(1.100, 1.130)
+12:39:42 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:39:43 [Window-199402] INFO: 挑战计数 hwnd=199402：66
+12:40:05 [Window-199402] INFO: 匹配 shengli_1.png score=0.991 scale=(1.130, 1.130)
+12:40:06 [Window-199402] INFO: 匹配 shengli_2.png score=0.719 scale=(1.100, 1.130)
+12:40:10 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:40:12 [Window-199402] INFO: 挑战计数 hwnd=199402：67
+12:40:32 [Window-199402] INFO: 匹配 shengli_1.png score=0.990 scale=(1.010, 1.010)
+12:40:35 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:40:37 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:40:38 [Window-199402] INFO: 挑战计数 hwnd=199402：68
+12:41:00 [Window-199402] INFO: 匹配 shengli_2.png score=0.867 scale=(1.130, 1.130)
+12:41:04 [Window-199402] INFO: 匹配 shengli_1.png score=0.706 scale=(0.560, 0.560)
+12:41:06 [Window-199402] INFO: 匹配 shengli_1.png score=0.702 scale=(0.680, 0.590)
+12:41:13 [Window-199402] INFO: 匹配 shengli_1.png score=0.704 scale=(0.770, 0.500)
+12:41:23 [Window-199402] INFO: 匹配 shengli_1.png score=0.717 scale=(0.440, 0.500)
+12:41:25 [Window-199402] INFO: 匹配 shengli_1.png score=0.990 scale=(1.130, 1.130)
+12:41:27 [Window-199402] INFO: 匹配 shengli_2.png score=0.723 scale=(1.100, 1.100)
+12:41:31 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:41:32 [Window-199402] INFO: 挑战计数 hwnd=199402：69
+12:41:54 [Window-199402] INFO: 匹配 shengli_1.png score=0.991 scale=(1.130, 1.130)
+12:41:55 [Window-199402] INFO: 匹配 shengli_2.png score=0.733 scale=(1.100, 1.130)
+12:41:59 [Window-199402] INFO: 匹配 shengli_1.png score=0.727 scale=(0.560, 0.530)
+12:42:11 [Window-199402] INFO: 匹配 shengli_1.png score=0.700 scale=(0.860, 0.470)
+12:42:16 [Window-199402] INFO: 匹配 shengli_1.png score=0.717 scale=(1.370, 0.440)
+12:42:21 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.130, 1.130)
+12:42:22 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:42:25 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:42:26 [Window-199402] INFO: 挑战计数 hwnd=199402：70
+12:42:46 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.190, 1.160)
+12:42:49 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:42:51 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:42:53 [Window-199402] INFO: 挑战计数 hwnd=199402：71
+12:43:12 [Window-199402] INFO: 匹配 shengli_1.png score=0.990 scale=(1.130, 1.130)
+12:43:13 [Window-199402] INFO: 匹配 shengli_2.png score=0.723 scale=(1.130, 1.100)
+12:43:16 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:43:18 [Window-199402] INFO: 挑战计数 hwnd=199402：72
+12:43:37 [Window-199402] INFO: 匹配 shengli_1.png score=0.980 scale=(0.620, 0.620)
+12:43:40 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:43:42 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:43:44 [Window-199402] INFO: 挑战计数 hwnd=199402：73
+12:44:04 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.130, 1.130)
+12:44:06 [Window-199402] INFO: 匹配 shengli_1.png score=0.706 scale=(0.500, 0.770)
+12:44:08 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:44:10 [Window-199402] INFO: 挑战计数 hwnd=199402：74
+12:44:29 [Window-199402] INFO: 匹配 shengli_1.png score=0.993 scale=(1.130, 1.130)
+12:44:30 [Window-199402] INFO: 匹配 shengli_2.png score=0.727 scale=(1.130, 1.130)
+12:44:33 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:44:35 [Window-199402] INFO: 挑战计数 hwnd=199402：75
+12:44:56 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.130, 1.130)
+12:44:59 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:45:01 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:45:03 [Window-199402] INFO: 挑战计数 hwnd=199402：76
+12:45:23 [Window-199402] INFO: 匹配 shengli_1.png score=0.990 scale=(1.160, 1.160)
+12:45:26 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:45:28 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:45:29 [Window-199402] INFO: 挑战计数 hwnd=199402：77
+12:45:49 [Window-199402] INFO: 匹配 shengli_1.png score=0.988 scale=(0.890, 0.860)
+12:45:52 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:45:54 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:45:56 [Window-199402] INFO: 挑战计数 hwnd=199402：78
+12:46:15 [Window-199402] INFO: 匹配 shengli_1.png score=0.990 scale=(1.130, 1.130)
+12:46:19 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:46:21 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:46:22 [Window-199402] INFO: 挑战计数 hwnd=199402：79
+12:46:42 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.070, 1.070)
+12:46:45 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:46:47 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:46:49 [Window-199402] INFO: 挑战计数 hwnd=199402：80
+12:47:08 [Window-199402] INFO: 匹配 shengli_1.png score=0.993 scale=(1.130, 1.130)
+12:47:09 [Window-199402] INFO: 匹配 shengli_2.png score=0.721 scale=(1.100, 1.070)
+12:47:12 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:47:14 [Window-199402] INFO: 挑战计数 hwnd=199402：81
+12:47:33 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.130, 1.130)
+12:47:36 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:47:38 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:47:40 [Window-199402] INFO: 挑战计数 hwnd=199402：82
+12:47:59 [Window-199402] INFO: 匹配 shengli_1.png score=0.987 scale=(1.160, 1.160)
+12:48:03 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:48:05 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:48:06 [Window-199402] INFO: 挑战计数 hwnd=199402：83
+12:48:26 [Window-199402] INFO: 匹配 shengli_1.png score=0.991 scale=(1.010, 1.010)
+12:48:29 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:48:31 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:48:33 [Window-199402] INFO: 挑战计数 hwnd=199402：84
+12:48:52 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.130, 1.130)
+12:48:55 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:48:57 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:48:59 [Window-199402] INFO: 挑战计数 hwnd=199402：85
+12:49:20 [Window-199402] INFO: 匹配 shengli_1.png score=0.991 scale=(1.130, 1.130)
+12:49:22 [Window-199402] INFO: 匹配 shengli_2.png score=0.744 scale=(1.130, 0.980)
+12:49:24 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:49:26 [Window-199402] INFO: 挑战计数 hwnd=199402：86
+12:49:43 [Window-199402] INFO: 匹配 shengli_1.png score=0.705 scale=(0.800, 0.530)
+12:49:46 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.130, 1.130)
+12:49:47 [Window-199402] INFO: 匹配 shengli_2.png score=0.721 scale=(1.130, 1.010)
+12:49:50 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:49:51 [Window-199402] INFO: 挑战计数 hwnd=199402：87
+12:50:11 [Window-199402] INFO: 匹配 shengli_1.png score=0.993 scale=(1.130, 1.130)
+12:50:12 [Window-199402] INFO: 匹配 shengli_2.png score=0.726 scale=(1.160, 0.980)
+12:50:15 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:50:16 [Window-199402] INFO: 挑战计数 hwnd=199402：88
+12:50:36 [Window-199402] INFO: 匹配 shengli_1.png score=0.724 scale=(0.470, 0.470)
+12:50:38 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.130, 1.130)
+12:50:40 [Window-199402] INFO: 匹配 shengli_2.png score=0.705 scale=(1.100, 1.070)
+12:50:42 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:50:44 [Window-199402] INFO: 挑战计数 hwnd=199402：89
+12:51:03 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.130, 1.130)
+12:51:07 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:51:09 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:51:10 [Window-199402] INFO: 挑战计数 hwnd=199402：90
+12:51:32 [Window-199402] INFO: 匹配 shengli_1.png score=0.992 scale=(1.130, 1.130)
+12:51:33 [Window-199402] INFO: 匹配 shengli_2.png score=0.733 scale=(1.100, 1.100)
+12:51:36 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:51:37 [Window-199402] INFO: 挑战计数 hwnd=199402：91
+12:51:57 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.190, 1.160)
+12:52:00 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:52:02 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:52:04 [Window-199402] INFO: 挑战计数 hwnd=199402：92
+12:52:23 [Window-199402] INFO: 匹配 shengli_1.png score=0.988 scale=(1.100, 1.100)
+12:52:26 [Window-199402] INFO: 匹配 shengli_1.png score=0.704 scale=(0.530, 0.770)
+12:52:28 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:52:29 [Window-199402] INFO: 挑战计数 hwnd=199402：93
+12:52:49 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.130, 1.130)
+12:52:52 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:52:54 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:52:56 [Window-199402] INFO: 挑战计数 hwnd=199402：94
+12:53:14 [Window-199402] INFO: 匹配 shengli_1.png score=0.719 scale=(0.440, 0.680)
+12:53:16 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.130, 1.130)
+12:53:19 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:53:21 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:53:23 [Window-199402] INFO: 挑战计数 hwnd=199402：95
+12:53:44 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.130, 1.130)
+12:53:48 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:53:50 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:53:51 [Window-199402] INFO: 挑战计数 hwnd=199402：96
+12:54:11 [Window-199402] INFO: 匹配 shengli_1.png score=0.990 scale=(1.130, 1.130)
+12:54:14 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:54:16 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:54:18 [Window-199402] INFO: 挑战计数 hwnd=199402：97
+12:54:37 [Window-199402] INFO: 匹配 shengli_1.png score=0.730 scale=(0.530, 0.500)
+12:54:40 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.130, 1.130)
+12:54:41 [Window-199402] INFO: 匹配 shengli_2.png score=0.790 scale=(1.100, 1.130)
+12:54:43 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:54:45 [Window-199402] INFO: 挑战计数 hwnd=199402：98
+12:55:05 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.130, 1.130)
+12:55:08 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:55:10 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:55:11 [Window-199402] INFO: 挑战计数 hwnd=199402：99
+12:55:33 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.190, 1.160)
+12:55:36 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:55:38 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:55:40 [Window-199402] INFO: 挑战计数 hwnd=199402：100
+12:55:59 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(0.770, 0.770)
+12:56:03 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:56:05 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:56:06 [Window-199402] INFO: 挑战计数 hwnd=199402：101
+12:56:26 [Window-199402] INFO: 匹配 shengli_1.png score=0.990 scale=(1.130, 1.130)
+12:56:29 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:56:31 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:56:32 [Window-199402] INFO: 挑战计数 hwnd=199402：102
+12:56:52 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.190, 1.160)
+12:56:55 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:56:57 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:56:59 [Window-199402] INFO: 挑战计数 hwnd=199402：103
+12:57:18 [Window-199402] INFO: 匹配 shengli_1.png score=0.991 scale=(1.130, 1.130)
+12:57:20 [Window-199402] INFO: 匹配 shengli_2.png score=0.744 scale=(1.130, 1.100)
+12:57:22 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:57:24 [Window-199402] INFO: 挑战计数 hwnd=199402：104
+12:57:43 [Window-199402] INFO: 匹配 shengli_1.png score=0.993 scale=(1.130, 1.130)
+12:57:44 [Window-199402] INFO: 匹配 shengli_2.png score=0.759 scale=(1.130, 1.100)
+12:57:47 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:57:48 [Window-199402] INFO: 挑战计数 hwnd=199402：105
+12:58:05 [Window-199402] INFO: 匹配 shengli_1.png score=0.706 scale=(0.950, 0.770)
+12:58:08 [Window-199402] INFO: 匹配 shengli_1.png score=0.987 scale=(1.160, 1.160)
+12:58:11 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:58:13 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:58:15 [Window-199402] INFO: 挑战计数 hwnd=199402：106
+12:58:32 [Window-199402] INFO: 匹配 shengli_1.png score=0.709 scale=(1.370, 0.440)
+12:58:37 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.130, 1.130)
+12:58:40 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:58:42 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:58:43 [Window-199402] INFO: 挑战计数 hwnd=199402：107
+12:59:01 [Window-199402] INFO: 匹配 shengli_1.png score=0.711 scale=(0.860, 0.560)
+12:59:03 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.130, 1.130)
+12:59:05 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+12:59:08 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:59:09 [Window-199402] INFO: 挑战计数 hwnd=199402：108
+12:59:29 [Window-199402] INFO: 匹配 shengli_1.png score=0.708 scale=(0.710, 0.440)
+12:59:31 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.130, 1.130)
+12:59:33 [Window-199402] INFO: 匹配 shengli_2.png score=0.753 scale=(1.100, 1.100)
+12:59:35 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+12:59:37 [Window-199402] INFO: 挑战计数 hwnd=199402：109
+12:59:56 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.130, 1.130)
+12:59:59 [KeyboardListener] INFO: 收到 Q，停止所有任务
+12:59:59 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+13:00:00 [MainThread] INFO: 所有任务结束
+13:19:08 [MainThread] INFO: 找到窗口：阴阳师-MuMu模拟器专版 hwnd=199402
+13:19:08 [KeyboardListener] INFO: 快捷键：P 暂停，R 恢复，Q 退出
+13:19:08 [Window-199402] INFO: 开始处理窗口 阴阳师-MuMu模拟器专版 hwnd=199402
+13:19:09 [Window-199402] INFO: 已缓存 3 张模板图片
+13:19:09 [Window-199402] INFO: 匹配 shengli_1.png score=0.761 scale=(0.440, 0.650)
+13:19:12 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+13:19:13 [Window-199402] INFO: 挑战计数 hwnd=199402：1
+13:19:33 [Window-199402] INFO: 匹配 shengli_1.png score=0.993 scale=(1.130, 1.130)
+13:19:34 [Window-199402] INFO: 匹配 shengli_2.png score=0.722 scale=(1.160, 0.980)
+13:19:36 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+13:19:38 [Window-199402] INFO: 挑战计数 hwnd=199402：2
+13:19:58 [Window-199402] INFO: 匹配 shengli_1.png score=0.990 scale=(1.160, 1.160)
+13:19:59 [Window-199402] INFO: 匹配 shengli_2.png score=0.719 scale=(1.100, 1.130)
+13:20:03 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+13:20:05 [Window-199402] INFO: 挑战计数 hwnd=199402：3
+13:20:22 [Window-199402] INFO: 匹配 shengli_1.png score=0.719 scale=(0.440, 0.860)
+13:20:25 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.130, 1.130)
+13:20:28 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+13:20:30 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+13:20:31 [Window-199402] INFO: 挑战计数 hwnd=199402：4
+13:20:51 [Window-199402] INFO: 匹配 shengli_1.png score=0.993 scale=(1.130, 1.130)
+13:20:54 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+13:20:56 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+13:20:58 [Window-199402] INFO: 挑战计数 hwnd=199402：5
+13:21:17 [Window-199402] INFO: 匹配 shengli_1.png score=0.980 scale=(0.620, 0.620)
+13:21:20 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+13:21:22 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+13:21:24 [Window-199402] INFO: 挑战计数 hwnd=199402：6
+13:21:42 [Window-199402] INFO: 匹配 shengli_1.png score=0.713 scale=(0.890, 0.560)
+13:21:44 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.130, 1.130)
+13:21:47 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+13:21:49 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+13:21:51 [Window-199402] INFO: 挑战计数 hwnd=199402：7
+13:22:08 [Window-199402] INFO: 匹配 shengli_1.png score=0.709 scale=(0.470, 0.440)
+13:22:11 [Window-199402] INFO: 匹配 shengli_1.png score=0.992 scale=(1.130, 1.130)
+13:22:12 [Window-199402] INFO: 匹配 shengli_2.png score=0.749 scale=(1.160, 0.980)
+13:22:16 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+13:22:18 [Window-199402] INFO: 挑战计数 hwnd=199402：8
+13:22:39 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.130, 1.130)
+13:22:40 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+13:22:43 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+13:22:44 [Window-199402] INFO: 挑战计数 hwnd=199402：9
+13:23:02 [Window-199402] INFO: 匹配 shengli_1.png score=0.709 scale=(1.370, 0.440)
+13:23:06 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.130, 1.130)
+13:23:09 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+13:23:12 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+13:23:13 [Window-199402] INFO: 挑战计数 hwnd=199402：10
+13:23:33 [Window-199402] INFO: 匹配 shengli_1.png score=0.986 scale=(0.770, 0.770)
+13:23:36 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+13:23:38 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+13:23:39 [Window-199402] INFO: 挑战计数 hwnd=199402：11
+13:24:01 [Window-199402] INFO: 匹配 shengli_2.png score=0.747 scale=(1.100, 1.130)
+13:24:06 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+13:24:07 [Window-199402] INFO: 挑战计数 hwnd=199402：12
+13:24:27 [Window-199402] INFO: 匹配 shengli_1.png score=0.982 scale=(0.530, 0.530)
+13:24:30 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+13:24:32 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+13:24:34 [Window-199402] INFO: 挑战计数 hwnd=199402：13
+13:24:51 [Window-199402] INFO: 匹配 shengli_1.png score=0.712 scale=(0.890, 0.560)
+13:24:54 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.130, 1.130)
+13:24:57 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+13:24:59 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+13:25:00 [Window-199402] INFO: 挑战计数 hwnd=199402：14
+13:25:22 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.130, 1.130)
+13:25:23 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+13:25:26 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+13:25:27 [Window-199402] INFO: 挑战计数 hwnd=199402：15
+13:25:49 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.130, 1.130)
+13:25:50 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+13:25:52 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+13:25:54 [Window-199402] INFO: 挑战计数 hwnd=199402：16
+13:26:16 [Window-199402] INFO: 匹配 shengli_2.png score=0.718 scale=(1.100, 1.070)
+13:26:19 [Window-199402] INFO: 匹配 shengli_1.png score=0.709 scale=(0.560, 0.440)
+13:26:27 [Window-199402] INFO: 匹配 shengli_1.png score=0.758 scale=(0.440, 0.560)
+13:26:29 [Window-199402] INFO: 匹配 shengli_1.png score=0.734 scale=(1.370, 0.440)
+13:26:32 [Window-199402] INFO: 匹配 shengli_1.png score=0.726 scale=(0.440, 0.470)
+13:26:34 [Window-199402] INFO: 匹配 shengli_1.png score=0.702 scale=(0.710, 0.440)
+13:26:40 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.130, 1.130)
+13:26:43 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+13:26:45 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+13:26:47 [Window-199402] INFO: 挑战计数 hwnd=199402：17
+13:27:09 [Window-199402] INFO: 匹配 shengli_2.png score=0.745 scale=(1.100, 1.130)
+13:27:12 [Window-199402] INFO: 匹配 shengli_1.png score=0.706 scale=(0.530, 0.590)
+13:27:14 [Window-199402] INFO: 匹配 shengli_1.png score=0.701 scale=(0.440, 0.530)
+13:27:21 [Window-199402] INFO: 匹配 shengli_1.png score=0.700 scale=(0.680, 1.460)
+13:27:29 [Window-199402] INFO: 匹配 shengli_1.png score=0.759 scale=(0.740, 1.340)
+13:27:32 [Window-199402] INFO: 匹配 shengli_1.png score=0.703 scale=(0.650, 0.560)
+13:27:34 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.130, 1.130)
+13:27:37 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+13:27:39 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+13:27:41 [Window-199402] INFO: 挑战计数 hwnd=199402：18
+13:28:00 [Window-199402] INFO: 匹配 shengli_1.png score=0.973 scale=(0.470, 0.470)
+13:28:03 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+13:28:05 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+13:28:07 [Window-199402] INFO: 挑战计数 hwnd=199402：19
+13:28:26 [Window-199402] INFO: 匹配 shengli_1.png score=0.985 scale=(0.980, 0.950)
+13:28:28 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+13:28:31 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+13:28:32 [Window-199402] INFO: 挑战计数 hwnd=199402：20
+13:28:50 [Window-199402] INFO: 匹配 shengli_1.png score=0.714 scale=(0.860, 0.530)
+13:28:52 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.130, 1.130)
+13:28:55 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+13:28:57 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+13:28:59 [Window-199402] INFO: 挑战计数 hwnd=199402：21
+13:29:16 [Window-199402] INFO: 匹配 shengli_1.png score=0.713 scale=(0.890, 0.560)
+13:29:19 [Window-199402] INFO: 匹配 shengli_1.png score=0.989 scale=(1.130, 1.130)
+13:29:22 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+13:29:24 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+13:29:25 [Window-199402] INFO: 挑战计数 hwnd=199402：22
+13:29:45 [Window-199402] INFO: 匹配 shengli_1.png score=0.991 scale=(1.070, 1.070)
+13:29:48 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+13:29:50 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+13:29:51 [Window-199402] INFO: 挑战计数 hwnd=199402：23
+13:30:11 [Window-199402] INFO: 匹配 shengli_1.png score=0.983 scale=(0.740, 0.710)
+13:30:14 [Window-199402] INFO: 匹配 shengli_2.png score=0.990 scale=(1.130, 1.130)
+13:30:16 [Window-199402] INFO: 匹配 tiaozhan.png score=0.958 scale=(1.130, 1.130)
+13:30:17 [Window-199402] INFO: 挑战计数 hwnd=199402：24
+13:30:34 [KeyboardListener] INFO: 收到 Q，停止所有任务
+13:30:35 [MainThread] INFO: 所有任务结束
