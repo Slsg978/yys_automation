@@ -47,7 +47,7 @@ class AppConfig:
     boundary_battle_timeout: float = 240.0
     boundary_mark_enabled: bool = False
     boundary_mark_side: str = "enemy"
-    boundary_mark_position: int = 1
+    boundary_mark_position: int = 1  # 六人阵型编号：1～6
     boundary_mark_timeout: float = 20.0
 
     match: MatchConfig = field(default_factory=MatchConfig)
