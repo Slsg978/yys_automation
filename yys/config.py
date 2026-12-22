@@ -1,3 +1,4 @@
+"""应用配置定义：集中管理截图匹配、窗口任务和结界突破参数。"""
 from dataclasses import dataclass, field
 from pathlib import Path
 import json
