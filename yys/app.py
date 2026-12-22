@@ -1,3 +1,4 @@
+"""应用任务入口：负责窗口发现、工作线程启动和外部控制信号管理。"""
 import threading
 import time
 import keyboard
@@ -121,6 +122,7 @@ def main(
 
     # UI 停止时，统一唤醒并停止全部工作线程。
     def monitor_external_controls():
+        """监控图形界面传入的暂停和停止事件，并同步控制所有窗口线程。"""
         paused = False
         while not monitor_stop_event.wait(0.1):
             if external_stop_event is not None and external_stop_event.is_set():
