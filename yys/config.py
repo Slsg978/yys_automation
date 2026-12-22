@@ -2,6 +2,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 import json
 
+from .paths import resource_path, writable_path
+
 
 @dataclass
 class MatchConfig:
@@ -56,9 +58,12 @@ class AppConfig:
     @classmethod
     def load(cls, path: str | Path = "config.json"):
         """从 JSON 加载配置；未填写的项目使用默认值。"""
-        path = Path(path)
+        path = writable_path(path)
         if not path.exists():
-            return cls()
+            config = cls()
+            config.image_dir = str(resource_path(config.image_dir))
+            return config
         raw = json.loads(path.read_text(encoding="utf-8"))
         match_raw = raw.pop("match", {})
+        raw["image_dir"] = str(resource_path(raw.get("image_dir", "img/yuanyehuo")))
         return cls(**raw, match=MatchConfig(**match_raw))
