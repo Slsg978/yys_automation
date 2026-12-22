@@ -31,6 +31,7 @@ class QueueLogHandler(logging.Handler):
             self.handleError(record)
 
 
+# 界面支持的任务名称、运行模式和各自使用的图片模板目录。
 TASKS = {
     "业原火": {
         "task_mode": "normal",
@@ -440,6 +441,7 @@ class AutomationLauncher:
         return "%02d:%02d:%02d" % (hours, minutes, seconds)
 
     def _set_status(self, value):
+        """将后台任务状态写入事件队列，由界面主线程安全更新状态栏。"""
         # 后台线程不直接访问 Tk 控件，只向主线程事件队列写消息。
         self.ui_events.put(("status", value))
 
