@@ -1,3 +1,4 @@
+"""组队协调器自动化测试：验证多窗口轮次同步和异常中止行为。"""
 import threading
 import unittest
 
