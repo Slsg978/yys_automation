@@ -19,6 +19,32 @@ python main.py --headless
 
 快捷键：P 暂停，R 恢复，Q 停止。
 
+## UI 实时日志与执行统计
+
+启动图形界面后，右侧“运行日志 / 执行详情”区域会实时显示识别、点击、任务状态和异常信息。统计区域展示当前队列项、实时运行耗时、实际完成次数，以及整个工作流的完成项数、总耗时和总执行次数。组队模式的两个或三个窗口会共同上报进度，统计时按挑战轮数计数，不会把同一轮重复累计。
+
+日志同时持续写入程序目录下的 `logs/clicker.log`。UI 日志窗口最多保留最近 3000 行，点击“清空日志”只清空窗口显示，不删除磁盘日志。
+
+## Windows EXE 打包
+
+推荐在 **Windows 10/11 x64** 上使用 Python 3.10 或 3.11 进行打包。项目已提供以下文件：
+
+- `requirements-build.txt)：运行依赖与 PyInstaller 打包依赖。
+- `yys_automation.spec)：PyInstaller 目录式（onedir）打包配置，包含全部图片模板和必要隐藏导入。
+- `build_exe.bat)：自动创建虚拟环境、安装依赖、执行打包并复制 `config.json`。
+
+构建步骤：
+
+1. 将项目完整克隆或下载到 Windows 本地，并确保 `img` 目录和各任务图片模板都在。
+2. 安装 Python 3.10/3.11 x64，并确认 Windows 的 Python Launcher（`py` 命令）可用。
+3. 双击项目根目录中的 `build_exe.bat`。
+4. 构建成功后运行 `dist/YysAutomation/YysAutomation.exe`。
+
+**分发时请复制整个 `dist/YysAutomation` 文件夹，不要只复制 exe。** `config.json` 位于 exe 同级，可以直接修改；图片模板位于 PyInstaller 的内部资源目录，不需要手动复制。运行日志会写到 exe 同级的 `logs/clicker.log`。首次启动请确认阴阳师 PC 客户端已经打开，并先用较小挑战次数验证窗口识别和点击位置。
+
+这是打包配置和本地构建脚本；实际 exe 需要在 Windows 环境执行 `build_exe.bat` 生成，本次代码提交不会自动产生 Windows 可执行文件。
+
+
 ## 功能选择 UI
 
 启动后可从界面选择原野火、御魂、御灵、活动或结界突破，并设置最大挑战次数。普通单窗口任务还可以在 UI 中设置“每轮等待时间（秒）”，对应 config.json 的 time_per_game；组队模式和结界突破模式不使用该参数，界面会自动禁用输入框。普通任务沿用各自 img 目录中的原模板和点击逻辑。
