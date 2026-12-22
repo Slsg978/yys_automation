@@ -16,6 +16,7 @@ class QueueLogHandler(logging.Handler):
     """将后台日志线程安全地转发给 Tkinter 主线程。"""
 
     def __init__(self, event_queue):
+        """保存事件队列，供日志线程将日志内容转交给界面主线程。"""
         super().__init__()
         self.event_queue = event_queue
         # setup_logger 每个队列项都会重建文件/控制台 handler；
@@ -23,6 +24,7 @@ class QueueLogHandler(logging.Handler):
         self._preserve_on_reset = True
 
     def emit(self, record):
+        """格式化一条日志记录，并放入界面事件队列等待显示。"""
         try:
             self.event_queue.put(("log", self.format(record)))
         except Exception:
@@ -62,6 +64,7 @@ class AutomationLauncher:
     """配置任务队列，并在后台线程中串行执行。"""
 
     def __init__(self, root):
+        """初始化主窗口、任务队列、日志转发器和界面统计状态。"""
         self.root = root
         self.root.title("阴阳师自动化控制台")
         self.root.geometry("1240x860")
@@ -101,6 +104,7 @@ class AutomationLauncher:
         self.root.after(100, self._drain_ui_events)
 
     def _build_ui(self):
+        """创建左侧任务配置区、执行队列和右侧实时日志统计区。"""
         outer = ttk.Frame(self.root, padding=16)
         outer.pack(fill=tk.BOTH, expand=True)
 
@@ -286,6 +290,7 @@ class AutomationLauncher:
         ).pack(anchor=tk.W, pady=(4, 0))
 
     def _update_task_description(self, _event=None):
+        """根据当前任务类型更新说明，并启用或禁用相关配置项。"""
         task = TASKS[self.task_var.get()]
         self.description_label.configure(text=task["description"])
         is_boundary = task["task_mode"] == "boundary_breakthrough"
@@ -298,11 +303,13 @@ class AutomationLauncher:
         self._update_timing_state()
 
     def _update_timing_state(self):
+        """仅在普通单窗口任务中允许设置每轮等待时间。"""
         task = TASKS[self.task_var.get()]
         enabled = task["task_mode"] == "normal" and not self.team_var.get()
         self.time_spin.configure(state=tk.NORMAL if enabled else tk.DISABLED)
 
     def _build_task_config(self):
+        """校验界面输入，并生成当前任务独立使用的配置副本。"""
         try:
             max_games = int(self.games_var.get())
             if max_games <= 0:
@@ -333,6 +340,7 @@ class AutomationLauncher:
         return task_name, config
 
     def _add_task(self):
+        """将当前配置保存为一项任务并加入执行队列。"""
         if self.worker_thread is not None and self.worker_thread.is_alive():
             return
         try:
@@ -349,6 +357,7 @@ class AutomationLauncher:
         ))
 
     def _refresh_queue(self):
+        """根据任务队列数据重新绘制左侧队列列表。"""
         self.queue_list.delete(0, tk.END)
         for index, item in enumerate(self.task_queue, 1):
             cfg = item["config"]
@@ -361,6 +370,7 @@ class AutomationLauncher:
             )
 
     def _move_task(self, direction):
+        """按指定方向移动选中的队列项，并更新列表选中位置。"""
         selection = self.queue_list.curselection()
         if not selection:
             return
@@ -375,6 +385,7 @@ class AutomationLauncher:
         self.queue_list.selection_set(new_index)
 
     def _remove_task(self):
+        """从执行队列中删除当前选中的任务。"""
         selection = self.queue_list.curselection()
         if not selection:
             return
@@ -382,6 +393,7 @@ class AutomationLauncher:
         self._refresh_queue()
 
     def _clear_queue(self):
+        """清空尚未运行的执行队列；执行期间不允许清空。"""
         if self.worker_thread is not None and self.worker_thread.is_alive():
             return
         self.task_queue.clear()
@@ -389,6 +401,7 @@ class AutomationLauncher:
         self.status_var.set("执行队列已清空")
 
     def _start_queue(self):
+        """复制当前队列快照并启动后台串行执行线程。"""
         if self.worker_thread is not None and self.worker_thread.is_alive():
             return
         if not self.task_queue:
@@ -431,6 +444,7 @@ class AutomationLauncher:
         self.ui_events.put(("status", value))
 
     def _append_log_text(self, message):
+        """向右侧日志文本框追加内容，并限制界面保留的历史行数。"""
         self.log_text.configure(state=tk.NORMAL)
         self.log_text.insert(tk.END, message + "\n")
         # 长时间挂机时限制 UI 文本行数，完整日志仍保存在 logs/clicker.log。
@@ -441,6 +455,7 @@ class AutomationLauncher:
         self.log_text.configure(state=tk.DISABLED)
 
     def _clear_logs(self):
+        """仅清空右侧日志窗口，不删除磁盘上的日志文件。"""
         self.log_text.configure(state=tk.NORMAL)
         self.log_text.delete("1.0", tk.END)
         self.log_text.configure(state=tk.DISABLED)
@@ -537,6 +552,7 @@ class AutomationLauncher:
                 )
 
                 def on_progress(hwnd, count, task_index=index):
+                    """接收当前任务的挑战进度，并转发给界面刷新线程。"""
                     with progress_lock:
                         progress_counts[hwnd] = count
                     self.ui_events.put(("progress", task_index, hwnd, count))
@@ -620,6 +636,7 @@ class AutomationLauncher:
             self._set_status("工作流已完成，但启动自动关机失败：%s" % exc)
 
     def _queue_finished(self):
+        """恢复队列启动按钮，并结束本次执行后的界面控制状态。"""
         self.current_task_started_at = None
         self.start_button.configure(state=tk.NORMAL)
         self.pause_button.configure(state=tk.DISABLED)
@@ -629,6 +646,7 @@ class AutomationLauncher:
         self.pause_event = None
 
     def _pause_task(self):
+        """向当前工作流发送暂停请求。"""
         if (self.worker_thread is not None and self.worker_thread.is_alive()
                 and self.pause_event is not None and not self.stop_event.is_set()):
             self.pause_event.set()
@@ -637,6 +655,7 @@ class AutomationLauncher:
             self.status_var.set("已请求暂停：当前操作完成后暂停所有任务")
 
     def _resume_task(self):
+        """清除暂停请求，继续执行当前工作流。"""
         if (self.worker_thread is not None and self.worker_thread.is_alive()
                 and self.pause_event is not None and not self.stop_event.is_set()):
             self.pause_event.clear()
@@ -645,6 +664,7 @@ class AutomationLauncher:
             self.status_var.set("已恢复执行")
 
     def _stop_task(self):
+        """停止当前任务，并取消尚未开始的后续队列项。"""
         if self.stop_event is not None:
             self.stop_event.set()
             if self.pause_event is not None:
@@ -655,6 +675,7 @@ class AutomationLauncher:
             self.stop_button.configure(state=tk.DISABLED)
 
     def _on_close(self):
+        """关闭窗口前发送停止信号，避免后台任务继续操作游戏。"""
         if self.stop_event is not None:
             self.stop_event.set()
         self.root.destroy()
