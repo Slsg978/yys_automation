@@ -47,6 +47,7 @@ python main.py --headless
 config.json 中可调整：
 
 - boundary_defeated_red_ratio：已突破红色标记的识别阈值，默认 0.065。
+- boundary_min_detected_cards：结界列表最低卡片识别数量，默认 3；不足时会重试并保存诊断截图，避免识别到单个误框后盲目点击。
 - boundary_challenge_timeout：等待挑战按钮的秒数，默认 45。
 - boundary_battle_timeout：等待战斗结算并返回列表的秒数，默认 240。
 - max_games：本次最多挑战次数。
