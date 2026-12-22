@@ -62,6 +62,8 @@ class AutomationLauncher:
         self.mark_side_var = tk.StringVar(value="敌方")
         self.mark_position_var = tk.StringVar(value="1")
         self.status_var = tk.StringVar(value="就绪：配置任务并添加到执行队列")
+        # 默认关闭；只有用户明确勾选后才会在完整工作流结束时关机。
+        self.shutdown_after_queue_var = tk.BooleanVar(value=False)
 
         self._build_ui()
         self._update_task_description()
@@ -157,6 +159,13 @@ class AutomationLauncher:
         ttk.Button(queue_actions, text="清空队列", command=self._clear_queue).pack(
             side=tk.LEFT, padx=6
         )
+
+        self.shutdown_check = ttk.Checkbutton(
+            container,
+            text="工作流全部执行完成后自动关机（60 秒倒计时，可取消）",
+            variable=self.shutdown_after_queue_var,
+        )
+        self.shutdown_check.pack(anchor=tk.W, pady=(2, 8))
 
         ttk.Separator(container).pack(fill=tk.X, pady=8)
         buttons = ttk.Frame(container)
@@ -304,6 +313,8 @@ class AutomationLauncher:
         ]
         self.stop_event = threading.Event()
         self.pause_event = threading.Event()
+        shutdown_after_queue = bool(self.shutdown_after_queue_var.get())
+        self.shutdown_check.configure(state=tk.DISABLED)
         self.start_button.configure(state=tk.DISABLED)
         self.pause_button.configure(state=tk.NORMAL)
         self.resume_button.configure(state=tk.DISABLED)
@@ -312,7 +323,7 @@ class AutomationLauncher:
 
         self.worker_thread = threading.Thread(
             target=self._run_queue,
-            args=(queue_snapshot, self.stop_event),
+            args=(queue_snapshot, self.stop_event, shutdown_after_queue),
             name="AutomationQueue",
             daemon=True,
         )
@@ -324,9 +335,11 @@ class AutomationLauncher:
         except tk.TclError:
             pass
 
-    def _run_queue(self, queue_snapshot, stop_event):
+    def _run_queue(self, queue_snapshot, stop_event, shutdown_after_queue=False):
+        """串行执行队列；只有所有任务正常完成且未收到停止命令才允许关机。"""
         total = len(queue_snapshot)
         completed = 0
+        workflow_succeeded = False
         try:
             for index, item in enumerate(queue_snapshot, 1):
                 if stop_event.is_set():
@@ -334,12 +347,18 @@ class AutomationLauncher:
                 self._set_status(
                     "正在执行第 %s/%s 项：%s" % (index, total, item["name"])
                 )
-                main(
+                result = main(
                     config=item["config"],
                     external_stop_event=stop_event,
                     external_pause_event=self.pause_event,
                 )
                 if stop_event.is_set():
+                    break
+                # main 返回 False 表示任务启动校验失败或工作线程发生异常。
+                if result is not True:
+                    self._set_status(
+                        "任务 %s 未正常完成，已取消后续队列及自动关机" % item["name"]
+                    )
                     break
                 completed += 1
                 self._set_status(
@@ -347,10 +366,16 @@ class AutomationLauncher:
                         index, total, item["name"]
                     )
                 )
+
             if stop_event.is_set():
                 self._set_status("队列已停止，完成 %s/%s 项" % (completed, total))
-            else:
+            elif completed == total:
+                workflow_succeeded = True
                 self._set_status("队列执行完毕，共完成 %s 项任务" % completed)
+            else:
+                self._set_status(
+                    "工作流未全部完成（%s/%s 项），不会自动关机" % (completed, total)
+                )
         except Exception as exc:
             self._set_status("队列异常停止：%s" % exc)
             try:
@@ -360,16 +385,38 @@ class AutomationLauncher:
             except tk.TclError:
                 pass
         finally:
+            # 关机选项在启动队列时已快照，执行过程中无法被误改。
+            if workflow_succeeded and shutdown_after_queue and not stop_event.is_set():
+                self._schedule_shutdown(stop_event)
             try:
                 self.root.after(0, self._queue_finished)
             except tk.TclError:
                 pass
+
+    def _schedule_shutdown(self, stop_event):
+        """在 Windows 上安排 60 秒后关机，留出取消时间。"""
+        import subprocess
+        import sys
+
+        if stop_event.is_set():
+            return
+        if sys.platform != "win32":
+            self._set_status("工作流已完成，但自动关机功能仅支持 Windows")
+            return
+        try:
+            subprocess.run(["shutdown", "/s", "/t", "60"], check=True)
+            self._set_status(
+                "工作流全部完成，系统将在 60 秒后关机；取消关机请运行 shutdown /a"
+            )
+        except (OSError, subprocess.CalledProcessError) as exc:
+            self._set_status("工作流已完成，但启动自动关机失败：%s" % exc)
 
     def _queue_finished(self):
         self.start_button.configure(state=tk.NORMAL)
         self.pause_button.configure(state=tk.DISABLED)
         self.resume_button.configure(state=tk.DISABLED)
         self.stop_button.configure(state=tk.DISABLED)
+        self.shutdown_check.configure(state=tk.NORMAL)
         self.pause_event = None
 
     def _pause_task(self):
