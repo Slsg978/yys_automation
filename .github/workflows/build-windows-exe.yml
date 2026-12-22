@@ -1,4 +1,6 @@
-name: Build Windows EXE
+# 当目标分支的程序代码或打包配置发生变化时，自动构建 Windows 版本。
+# 也可以在 GitHub Actions 页面手动启动本工作流。
+name: 构建 Windows 可执行程序
 
 on:
   push:
@@ -13,46 +15,55 @@ on:
       - ".github/workflows/build-windows-exe.yml"
   workflow_dispatch:
 
+# 构建流程只需要读取仓库内容，不申请额外的仓库写入权限。
 permissions:
   contents: read
 
 jobs:
   build:
+    # 使用 GitHub 提供的 Windows 运行环境，生成适用于 x64 的程序。
     runs-on: windows-latest
     steps:
-      - name: Checkout source
+      # 拉取当前分支的完整源代码和图片模板。
+      - name: 检出项目代码
         uses: actions/checkout@v4
 
-      - name: Set up Python
+      # 使用 64 位 Python 3.11 作为统一构建环境。
+      - name: 配置 Python 环境
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
           architecture: "x64"
 
-      - name: Install dependencies
+      # 安装项目运行依赖以及 PyInstaller 打包工具。
+      - name: 安装依赖
         shell: cmd
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements-build.txt
 
-      - name: Compile Python sources
+      # 先编译检查源码语法，尽早发现语法错误。
+      - name: 检查 Python 源码语法
         shell: cmd
         run: |
           python -m compileall -q main.py yys tests
 
-      - name: Run unit tests
+      # 执行结界卡片识别和组队同步相关的自动化测试。
+      - name: 运行单元测试
         shell: cmd
         run: |
           python -m unittest discover -s tests -v
 
-      - name: Build EXE
+      # 使用仓库中的 spec 配置构建程序，并复制可编辑配置文件。
+      - name: 构建 Windows 程序
         shell: cmd
         run: |
           python -m PyInstaller --noconfirm --clean yys_automation.spec
           copy /Y config.json dist\YysAutomation\config.json
           if not exist dist\YysAutomation\logs mkdir dist\YysAutomation\logs
 
-      - name: Upload Windows application
+      # 将完整程序目录上传为构建产物，供下载和分发。
+      - name: 上传 Windows 构建产物
         uses: actions/upload-artifact@v4
         with:
           name: YysAutomation-Windows-x64
