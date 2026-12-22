@@ -50,6 +50,7 @@ class AutomationLauncher:
         self.base_config = AppConfig.load()
         self.worker_thread = None
         self.stop_event = None
+        self.pause_event = None
         self.task_queue = []
 
         self.task_var = tk.StringVar(value="原野火")
@@ -164,8 +165,16 @@ class AutomationLauncher:
             buttons, text="启动执行队列", command=self._start_queue
         )
         self.start_button.pack(side=tk.LEFT, ipadx=16, ipady=5)
+        self.pause_button = ttk.Button(
+            buttons, text="暂停", command=self._pause_task, state=tk.DISABLED
+        )
+        self.pause_button.pack(side=tk.LEFT, padx=10, ipadx=16, ipady=5)
+        self.resume_button = ttk.Button(
+            buttons, text="继续", command=self._resume_task, state=tk.DISABLED
+        )
+        self.resume_button.pack(side=tk.LEFT, ipadx=16, ipady=5)
         self.stop_button = ttk.Button(
-            buttons, text="停止队列", command=self._stop_task, state=tk.DISABLED
+            buttons, text="停止", command=self._stop_task, state=tk.DISABLED
         )
         self.stop_button.pack(side=tk.LEFT, padx=10, ipadx=16, ipady=5)
 
@@ -294,7 +303,10 @@ class AutomationLauncher:
             for item in self.task_queue
         ]
         self.stop_event = threading.Event()
+        self.pause_event = threading.Event()
         self.start_button.configure(state=tk.DISABLED)
+        self.pause_button.configure(state=tk.NORMAL)
+        self.resume_button.configure(state=tk.DISABLED)
         self.stop_button.configure(state=tk.NORMAL)
         self.status_var.set("队列启动中，共 %s 项任务" % len(queue_snapshot))
 
@@ -322,7 +334,11 @@ class AutomationLauncher:
                 self._set_status(
                     "正在执行第 %s/%s 项：%s" % (index, total, item["name"])
                 )
-                main(config=item["config"], external_stop_event=stop_event)
+                main(
+                    config=item["config"],
+                    external_stop_event=stop_event,
+                    external_pause_event=self.pause_event,
+                )
                 if stop_event.is_set():
                     break
                 completed += 1
@@ -351,12 +367,35 @@ class AutomationLauncher:
 
     def _queue_finished(self):
         self.start_button.configure(state=tk.NORMAL)
+        self.pause_button.configure(state=tk.DISABLED)
+        self.resume_button.configure(state=tk.DISABLED)
         self.stop_button.configure(state=tk.DISABLED)
+        self.pause_event = None
+
+    def _pause_task(self):
+        if (self.worker_thread is not None and self.worker_thread.is_alive()
+                and self.pause_event is not None and not self.stop_event.is_set()):
+            self.pause_event.set()
+            self.pause_button.configure(state=tk.DISABLED)
+            self.resume_button.configure(state=tk.NORMAL)
+            self.status_var.set("已请求暂停：当前操作完成后暂停所有任务")
+
+    def _resume_task(self):
+        if (self.worker_thread is not None and self.worker_thread.is_alive()
+                and self.pause_event is not None and not self.stop_event.is_set()):
+            self.pause_event.clear()
+            self.pause_button.configure(state=tk.NORMAL)
+            self.resume_button.configure(state=tk.DISABLED)
+            self.status_var.set("已恢复执行")
 
     def _stop_task(self):
         if self.stop_event is not None:
             self.stop_event.set()
+            if self.pause_event is not None:
+                self.pause_event.clear()
             self.status_var.set("正在停止当前任务及后续队列……")
+            self.pause_button.configure(state=tk.DISABLED)
+            self.resume_button.configure(state=tk.DISABLED)
             self.stop_button.configure(state=tk.DISABLED)
 
     def _on_close(self):
