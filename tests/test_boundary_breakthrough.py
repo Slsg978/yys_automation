@@ -37,6 +37,34 @@ class BoundaryCardDetectionTests(unittest.TestCase):
         self.assertEqual(len(cards), 5)
         self.assertEqual(sum(card.defeated for card in cards), 2)
 
+
+    def test_detects_nine_small_cards_near_screen_edges(self):
+        """较小卡片位于顶部/左右边缘时也应全部识别。"""
+        screen = np.full((720, 1280, 3), 52, dtype=np.uint8)
+        xs = (20, 580, 1140)
+        ys = (45, 325, 605)
+        for row, y in enumerate(ys):
+            for col, x in enumerate(xs):
+                width, height = 120, 70
+                cv2.rectangle(
+                    screen, (x, y), (x + width, y + height),
+                    (210, 210, 210), 3,
+                )
+                cv2.rectangle(
+                    screen, (x + 4, y + 4),
+                    (x + width - 4, y + height - 4),
+                    (90 + col * 8, 100 + row * 8, 120), -1,
+                )
+                cv2.putText(
+                    screen, str(row * 3 + col + 1),
+                    (x + 35, y + 45), cv2.FONT_HERSHEY_SIMPLEX,
+                    0.7, (220, 220, 220), 2,
+                )
+
+        cards = detect_cards(screen)
+        self.assertEqual(len(cards), 9)
+        self.assertEqual(sum(card.defeated for card in cards), 0)
+
     def test_sorts_cards_from_top_to_bottom(self):
         cards = detect_cards(self._make_screen())
         self.assertLess(cards[0].y, cards[-1].y)
