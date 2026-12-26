@@ -43,6 +43,40 @@ class TeamCoordinatorTests(unittest.TestCase):
         """验证三窗口组队能够完成一轮同步。"""
         self._run_round(3)
 
+    def test_all_ready_becomes_true_only_after_every_window_registers(self):
+        """队长只有在所有参与窗口都登记准备后，才会看到全员就绪。"""
+        coordinator = TeamCoordinator(
+            [101, 102], 101, ready_timeout=1.0, round_timeout=1.0
+        )
+        self.assertFalse(coordinator.all_ready)
+
+        started = threading.Event()
+        result = {}
+
+        def teammate():
+            started.set()
+            result["teammate_ready"] = coordinator.wait_until_start(102)
+
+        thread = threading.Thread(target=teammate)
+        thread.start()
+        self.assertTrue(started.wait(1.0))
+
+        # 队长先登记；此时另一个窗口可能尚未完成登记，故不能误判全员到齐。
+        leader_ready = coordinator.wait_until_start(101)
+        self.assertTrue(leader_ready)
+        self.assertTrue(coordinator.all_ready)
+        self.assertTrue(coordinator.mark_started(101))
+
+        thread.join(1.0)
+        self.assertFalse(thread.is_alive())
+        self.assertTrue(result.get("teammate_ready"))
+
+    def test_all_ready_is_false_after_abort(self):
+        """协调器中止后不能继续报告全员就绪。"""
+        coordinator = TeamCoordinator([101, 102], 101)
+        coordinator.abort("测试中止")
+        self.assertFalse(coordinator.all_ready)
+
     def test_invalid_participant_count(self):
         """验证参与窗口少于两个或多于三个时会拒绝创建协调器。"""
         with self.assertRaises(ValueError):

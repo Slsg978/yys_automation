@@ -49,6 +49,15 @@ class TeamCoordinator:
             return self._aborted
 
     @property
+    def all_ready(self) -> bool:
+        """返回本轮所有参与窗口是否都已确认进入组队页面。"""
+        with self._condition:
+            return (
+                not self._aborted
+                and len(self._ready) == len(self.participants)
+            )
+
+    @property
     def abort_reason(self) -> str:
         """返回导致组队协调流程中止的原因。"""
         with self._condition:

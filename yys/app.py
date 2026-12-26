@@ -83,11 +83,16 @@ def main(
             return False
 
     controllers = {win._hWnd: ThreadController() for win in windows}
+    stop_event = threading.Event()
+    completion_event = threading.Event()
+    monitor_stop_event = threading.Event()
+
     shared = {
         "lock": threading.Lock(),
         "counts": {},
         "controllers": controllers,
         "progress_callback": progress_callback,
+        "finished_workers": set(),
     }
 
     if cfg.is_team:
@@ -107,10 +112,45 @@ def main(
             len(windows), leader_hwnd, cfg.team_ready_image, cfg.team_finish_image,
         )
 
+    # 工作流完成只停止当前任务的模拟器线程，不设置 UI 队列的 external_stop_event，
+    # 因此 UI 仍可以继续执行用户排在后面的任务。
+    def stop_all_workers(reason, completed=False):
+        """统一停止本次任务的所有窗口；成功结束与异常中止分开记录。"""
+        coordinator = shared.get("team_coordinator")
+        if completed:
+            completion_event.set()
+            logger.info("工作流完成：%s；正在停止所有窗口", reason)
+        else:
+            if coordinator is not None:
+                coordinator.abort(reason)
+            logger.error("工作流中止：%s", reason)
+
+        stop_event.set()
+        for worker_controller in controllers.values():
+            worker_controller.stop()
+
+    def mark_worker_finished(hwnd):
+        """记录窗口已完成任务；仅当所有窗口完成后才停止整项工作流。"""
+        with shared["lock"]:
+            shared["finished_workers"].add(int(hwnd))
+            finished = len(shared["finished_workers"])
+            total = len(controllers)
+
+        logger.info(
+            "窗口 hwnd=%s 已完成本窗口任务（%s/%s）",
+            hwnd, finished, total,
+        )
+        if finished >= total:
+            stop_all_workers(
+                "所有 %s 个窗口均完成设定挑战次数" % total,
+                completed=True,
+            )
+
+    shared["stop_all_workers"] = stop_all_workers
+    shared["mark_worker_finished"] = mark_worker_finished
+
     matcher = MultiScaleMatcher(cfg.match)
     click_lock = threading.Lock()
-    stop_event = threading.Event()
-    monitor_stop_event = threading.Event()
 
     listener = threading.Thread(
         target=_keyboard_listener,
@@ -162,9 +202,7 @@ def main(
         except Exception as exc:
             worker_errors.append(exc)
             logger.exception("工作线程执行异常：%s", exc)
-            stop_event.set()
-            for worker_controller in controllers.values():
-                worker_controller.stop()
+            stop_all_workers("工作线程执行异常：%s" % exc, completed=False)
 
     worker_class = (
         BoundaryBreakthroughWorker
@@ -185,8 +223,19 @@ def main(
 
         for thread in threads:
             thread.join()
-        # stop_event 只有收到 Q / UI 停止或工作线程异常时才会在此之前置位。
-        task_successful = not stop_event.is_set() and not worker_errors
+        coordinator = shared.get("team_coordinator")
+        user_stopped = (
+            external_stop_event is not None and external_stop_event.is_set()
+        )
+        task_successful = (
+            completion_event.is_set()
+            or (
+                not stop_event.is_set()
+                and not user_stopped
+                and not worker_errors
+                and (coordinator is None or not coordinator.aborted)
+            )
+        )
     except KeyboardInterrupt:
         logger.info("收到 Ctrl+C，停止任务")
     finally:
