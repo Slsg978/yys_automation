@@ -12,6 +12,7 @@ IMAGE_DIRS = (
     "yuanyehuo",
     "yuhun",
     "yuling",
+    "team",
 )
 
 # 将图片模板目录加入打包数据，运行时由路径工具定位。
