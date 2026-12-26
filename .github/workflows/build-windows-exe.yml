@@ -8,6 +8,7 @@ on:
       - feature/boundary-character-marking
       - fix/team-room-ready-detection
       - fix/team-empty-slot-plus-count
+      - fix/team-challenge-gate-stop-workflow
     paths:
       - "main.py"
       - "yys/**"

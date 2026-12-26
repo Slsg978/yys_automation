@@ -487,6 +487,6 @@ class WindowWorker:
                 offset_x, offset_y = self._random_offset(image_path.stem)
                 self._process_image(bbox, image_path, offset_x, offset_y)
 
-                if self.controller.stopped:
+                if self.controller.stopped or self._task_finished:
                     return
                 time.sleep(self.cfg.scan_interval)
