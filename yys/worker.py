@@ -5,7 +5,7 @@ from pathlib import Path
 from PIL import ImageGrab
 import pyautogui
 
-from .team_page import inspect_empty_team_slots, load_empty_slot_template
+from .team_page import is_team_room_ready, load_empty_slot_template
 from .window_manager import activate_window, window_bbox
 
 
