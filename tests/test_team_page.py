@@ -1,75 +1,54 @@
-"""组队房间成员识别测试：使用真实截图提取的固定文字模板构造测试画面。"""
+"""组队房间空位检测测试：加号图标数量代表还需要入队的队友数量。"""
 import unittest
 
-import cv2
 import numpy as np
 
 from yys.team_page import (
-    detect_occupied_team_slots,
-    is_team_page_fully_occupied,
-    load_team_header_templates,
+    count_remaining_team_slots,
+    is_team_room_full,
+    load_empty_slot_template,
 )
 
 
 class TeamPageDetectionTests(unittest.TestCase):
-    """验证二人、三人、队员未到齐和不同栏位站位。"""
+    """验证 0、1、2、3 个加号的计数以及错误页面的安全处理。"""
 
     @classmethod
     def setUpClass(cls):
-        cls.templates = load_team_header_templates()
+        cls.template = load_empty_slot_template()
 
-    def _make_screen(self, occupied):
-        """将真实成员栏文字模板放入指定栏位，模拟组队大厅截图。"""
+    def _make_screen(self, empty_slots):
+        """在三个成员卡片区域内放置指定数量的加号图标。"""
         screen = np.full((709, 1190), 35, dtype=np.uint8)
-        slot_x = (112, 530, 940)
-        template_index = 0
-        for index, is_occupied in enumerate(occupied):
-            if not is_occupied:
-                continue
-            template = self.templates[template_index % len(self.templates)]
-            template_index += 1
-            y, x = 108, slot_x[index]
-            screen[y:y + template.shape[0], x:x + template.shape[1]] = template
+        x_centers = (195, 595, 990)
+        y_center = 265
+        for slot_index in empty_slots:
+            x = x_centers[slot_index] - self.template.shape[1] // 2
+            y = y_center - self.template.shape[0] // 2
+            screen[y:y + self.template.shape[0], x:x + self.template.shape[1]] = self.template
         return screen
 
-    def test_two_players_left_and_middle_slots(self):
-        """二人组队时左侧和中间栏位均能识别。"""
-        screen = self._make_screen((True, True, False))
-        self.assertEqual(
-            detect_occupied_team_slots(screen, self.templates),
-            (True, True, False),
-        )
-        ready, slots, _ = is_team_page_fully_occupied(screen, 2, self.templates)
-        self.assertTrue(ready)
-        self.assertEqual(slots, (True, True, False))
+    def test_two_empty_slots_means_two_teammates_needed(self):
+        screen = self._make_screen((1, 2))
+        self.assertEqual(count_remaining_team_slots(screen, self.template), 2)
 
-    def test_two_players_can_use_other_slots(self):
-        """二人组队出现在其他两个栏位时同样放行。"""
-        screen = self._make_screen((False, True, True))
-        ready, slots, _ = is_team_page_fully_occupied(screen, 2, self.templates)
-        self.assertTrue(ready)
-        self.assertEqual(slots, (False, True, True))
+    def test_one_empty_slot_means_one_teammate_needed(self):
+        screen = self._make_screen((2,))
+        self.assertEqual(count_remaining_team_slots(screen, self.template), 1)
 
-    def test_three_players_require_all_slots(self):
-        """三人队伍必须识别到三个成员栏位。"""
-        screen = self._make_screen((True, True, True))
-        ready, slots, _ = is_team_page_fully_occupied(screen, 3, self.templates)
-        self.assertTrue(ready)
-        self.assertEqual(slots, (True, True, True))
+    def test_no_plus_means_room_is_full(self):
+        screen = self._make_screen(())
+        self.assertEqual(count_remaining_team_slots(screen, self.template), 0)
+        self.assertTrue(is_team_room_full(screen, self.template))
 
-    def test_missing_teammate_must_not_start(self):
-        """三人队伍只识别到两人时禁止开局。"""
-        screen = self._make_screen((True, True, False))
-        ready, _, _ = is_team_page_fully_occupied(screen, 3, self.templates)
-        self.assertFalse(ready)
+    def test_three_empty_slots_are_counted(self):
+        screen = self._make_screen((0, 1, 2))
+        self.assertEqual(count_remaining_team_slots(screen, self.template), 3)
 
-    def test_unrelated_screen_must_not_start(self):
-        """没有成员信息文字的普通页面不能被识别为组队满员。"""
-        screen = np.full((709, 1190), 80, dtype=np.uint8)
-        ready, slots, scores = is_team_page_fully_occupied(screen, 2, self.templates)
-        self.assertFalse(ready)
-        self.assertEqual(slots, (False, False, False))
-        self.assertTrue(all(score < 0.45 for score in scores))
+    def test_invalid_screenshot_fails_closed(self):
+        screen = np.zeros((0, 0), dtype=np.uint8)
+        self.assertIsNone(count_remaining_team_slots(screen, self.template))
+        self.assertFalse(is_team_room_full(screen, self.template))
 
 
 if __name__ == "__main__":

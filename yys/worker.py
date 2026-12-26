@@ -112,7 +112,7 @@ class WindowWorker:
                         self.hwnd, stable_frames, slots,
                         tuple(round(score, 3) for score in scores),
                     )
-                    return bbox, screenshot, button, slots, scores
+                    return bbox, screenshot, button, remaining, scores
             else:
                 stable_frames = 0
                 now = time.monotonic()
