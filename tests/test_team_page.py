@@ -1,6 +1,7 @@
 """组队房间空位检测测试：加号数量与本次运行人数共同决定是否允许开局。"""
 import unittest
 
+import cv2
 import numpy as np
 
 from yys.team_page import (
@@ -74,6 +75,17 @@ class TeamPageDetectionTests(unittest.TestCase):
         ready, remaining, _ = is_team_room_ready(screen, 2, self.template)
         self.assertFalse(ready)
         self.assertEqual(remaining, 0)
+
+    def test_non_uniformly_stretched_plus_is_detected(self):
+        """加号宽高被分别拉伸时仍能检测到空位。"""
+        screen = np.full((709, 1190), 35, dtype=np.uint8)
+        stretched = cv2.resize(
+            self.template, (60, 38), interpolation=cv2.INTER_CUBIC
+        )
+        x = 990 - stretched.shape[1] // 2
+        y = 265 - stretched.shape[0] // 2
+        screen[y:y + stretched.shape[0], x:x + stretched.shape[1]] = stretched
+        self.assertEqual(count_remaining_team_slots(screen, self.template), 1)
 
     def test_unrelated_bright_shapes_are_not_counted_as_plus(self):
         """普通高亮线条不应被误识别成加号。"""
