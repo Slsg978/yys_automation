@@ -6,6 +6,7 @@ on:
   push:
     branches:
       - feature/boundary-character-marking
+      - fix/team-room-ready-detection
     paths:
       - "main.py"
       - "yys/**"
