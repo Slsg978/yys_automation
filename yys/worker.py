@@ -5,6 +5,7 @@ from pathlib import Path
 from PIL import ImageGrab
 import pyautogui
 
+from .team_page import is_team_page_fully_occupied
 from .window_manager import activate_window, window_bbox
 
 
@@ -25,6 +26,7 @@ class WindowWorker:
         self.templates = {}
         self.coordinates = []
         self.team_coordinator = shared.get("team_coordinator")
+        self._last_team_status_log = 0.0
 
     def _capture(self, bbox):
         """按指定屏幕坐标截取游戏窗口，供后续模板匹配使用。"""
@@ -85,8 +87,19 @@ class WindowWorker:
                 return False
 
             bbox = window_bbox(self.win)
-            result = self.matcher.match(self._capture(bbox), template)
+            screenshot = self._capture(bbox)
+            result = self.matcher.match(screenshot, template)
             if result is not None and result.score >= self.cfg.match.threshold:
+                # 进入同步屏障后再次确认所有队伍栏位仍然有人，防止队员离队后误开局。
+                expected_players = len(self.team_coordinator.participants)
+                full, slots = is_team_page_fully_occupied(screenshot, expected_players)
+                if not full:
+                    self._stop_team_workers(
+                        "全员准备后队伍人数发生变化，检测栏位=%s，要求人数=%s；为避免误开局已停止"
+                        % (slots, expected_players)
+                    )
+                    return False
+
                 left, top, _, _ = bbox
                 click_x = left + result.center[0] + offset_x
                 click_y = top + result.center[1] + offset_y
@@ -97,7 +110,19 @@ class WindowWorker:
                         return False
                     self._click(click_x, click_y)
                     time.sleep(self.cfg.click_retry_interval)
-                    check = self.matcher.match(self._capture(window_bbox(self.win)), template)
+                    check_bbox = window_bbox(self.win)
+                    check_screen = self._capture(check_bbox)
+                    check = self.matcher.match(check_screen, template)
+                    if check is not None and check.score >= self.cfg.match.threshold:
+                        still_full, current_slots = is_team_page_fully_occupied(
+                            check_screen, expected_players
+                        )
+                        if not still_full:
+                            self._stop_team_workers(
+                                "点击挑战前检测到队员离开组队页面，栏位=%s；已取消开局"
+                                % (current_slots,)
+                            )
+                            return False
                     if check is None or check.score < self.cfg.match.threshold:
                         break
 
@@ -150,7 +175,8 @@ class WindowWorker:
             self.logger.warning("模板未加载：%s", image_path)
             return False
 
-        result = self.matcher.match(self._capture(bbox), template)
+        screenshot = self._capture(bbox)
+        result = self.matcher.match(screenshot, template)
         if result is None or result.score < self.cfg.match.threshold:
             return False
 
@@ -160,6 +186,23 @@ class WindowWorker:
         )
 
         if self.cfg.is_team and image_path.name == self.cfg.team_ready_image:
+            # 挑战按钮只代表当前窗口看到了组队界面，还必须确认所有成员栏位均已占用。
+            expected_players = len(self.team_coordinator.participants)
+            full, slots = is_team_page_fully_occupied(screenshot, expected_players)
+            if not full:
+                now = time.monotonic()
+                if now - self._last_team_status_log >= 3.0:
+                    self.logger.info(
+                        "窗口 hwnd=%s 已看到挑战按钮，但队伍尚未满员：已占用栏位=%s，"
+                        "当前人数=%s/%s；继续等待队友进入组队页面",
+                        self.hwnd, slots, sum(slots), expected_players,
+                    )
+                    self._last_team_status_log = now
+                return False
+            self.logger.info(
+                "窗口 hwnd=%s 检测到组队页面满员：栏位=%s，人数=%s/%s",
+                self.hwnd, slots, sum(slots), expected_players,
+            )
             return self._process_team_ready()
 
         # 组队挑战由队长在全员准备屏障后统一点击，禁止各窗口自行点击。
