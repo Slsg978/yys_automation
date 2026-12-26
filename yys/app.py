@@ -229,12 +229,9 @@ def main(
         )
         task_successful = (
             completion_event.is_set()
-            or (
-                not stop_event.is_set()
-                and not user_stopped
-                and not worker_errors
-                and (coordinator is None or not coordinator.aborted)
-            )
+            and not user_stopped
+            and not worker_errors
+            and (coordinator is None or not coordinator.aborted)
         )
     except KeyboardInterrupt:
         logger.info("收到 Ctrl+C，停止任务")

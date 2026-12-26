@@ -302,6 +302,12 @@ class BoundaryBreakthroughWorker:
             pyautogui.moveTo(int(x), int(y), duration=0)
             pyautogui.click()
 
+    def _mark_task_finished(self):
+        """当前窗口完成突破任务后登记；所有窗口都完成后停止整项工作流。"""
+        callback = self.shared.get("mark_worker_finished")
+        if callback is not None:
+            callback(self.hwnd)
+
     def _offset(self, name):
         """读取指定模板的随机点击偏移；未配置时使用默认偏移范围。"""
         item = next((row for row in self.coordinates if row.get("name") == name), None)
@@ -579,6 +585,7 @@ class BoundaryBreakthroughWorker:
 
             if not available:
                 self.logger.info("当前突破列表已没有可挑战目标，任务结束")
+                self._mark_task_finished()
                 return
 
             # 动态检测后按从上到下、从左到右选择，不依赖 3x3 行列数。
@@ -615,3 +622,5 @@ class BoundaryBreakthroughWorker:
                 progress_callback(self.hwnd, completed)
 
         self.logger.info("结界突破任务结束，共完成 %s 次挑战", completed)
+        if completed >= self.cfg.max_games and not self.controller.stopped:
+            self._mark_task_finished()
