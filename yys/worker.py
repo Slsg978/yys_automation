@@ -31,13 +31,23 @@ class WindowWorker:
         self.team_header_templates = []
 
     def _capture(self, bbox):
-        """按指定屏幕坐标截取游戏窗口，供后续模板匹配使用。"""
-        return ImageGrab.grab(bbox=bbox)
+        """锁定桌面操作、激活当前窗口后截图，避免多个工作线程读到彼此的窗口画面。
+
+        ImageGrab 是按屏幕坐标截屏，不是按 hwnd 截屏。多个模拟器窗口重叠时，
+        如果另一个线程刚激活了其他窗口，当前线程就可能截到错误窗口的画面。
+        因此截图和点击共用同一把锁，并且必须在锁内先激活目标窗口。
+        """
+        with self.click_lock:
+            activate_window(self.hwnd, self.logger)
+            # 给 Windows 一点时间完成前台窗口切换，再截取目标窗口区域。
+            time.sleep(0.05)
+            return ImageGrab.grab(bbox=bbox)
 
     def _click(self, x, y):
-        """激活当前游戏窗口，并在共享点击锁内移动鼠标和单击。"""
-        activate_window(self.hwnd, self.logger)
+        """在同一把桌面操作锁内激活窗口并点击，避免焦点与点击目标错位。"""
         with self.click_lock:
+            activate_window(self.hwnd, self.logger)
+            time.sleep(0.03)
             pyautogui.moveTo(x, y, duration=0)
             pyautogui.click()
 
@@ -364,8 +374,10 @@ class WindowWorker:
     def run(self):
         """加载模板并循环扫描，直到达到次数上限或收到停止信号。"""
         self.logger.info("开始处理窗口 %s hwnd=%s", self.win.title, self.hwnd)
-        activate_window(self.hwnd, self.logger)
-        time.sleep(0.5)
+        # 初始激活也纳入桌面操作锁，避免多个工作线程启动时相互抢焦点。
+        with self.click_lock:
+            activate_window(self.hwnd, self.logger)
+            time.sleep(0.1)
 
         image_dir = Path(self.cfg.image_dir)
         if not image_dir.exists():
