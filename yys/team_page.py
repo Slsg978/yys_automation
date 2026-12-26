@@ -18,8 +18,22 @@ TEAM_CAPACITY = 3
 PLUS_MATCH_THRESHOLD = 0.72
 PLUS_TEMPLATE_FILE = "img/team/empty_slot_plus.png"
 # 宽高分别缩放，兼容 MuMu 窗口发生非等比例拉伸的情况。
-PLUS_SCALE_X_FACTORS = (0.72, 0.86, 1.00, 1.14, 1.28)
-PLUS_SCALE_Y_FACTORS = (0.72, 0.86, 1.00, 1.14, 1.28)
+# 常用等比例尺寸 + 横向/纵向拉伸组合，控制每帧模板匹配开销。
+PLUS_SCALE_PAIRS = (
+    (0.72, 0.72),
+    (0.86, 0.86),
+    (1.00, 1.00),
+    (1.14, 1.14),
+    (1.28, 1.28),
+    (1.28, 0.86),
+    (0.86, 1.28),
+    (1.28, 0.72),
+    (0.72, 1.28),
+    (1.14, 0.86),
+    (0.86, 1.14),
+    (1.00, 0.72),
+    (0.72, 1.00),
+)
 SCREEN_BINARY_THRESHOLD = 155
 TEMPLATE_BINARY_THRESHOLD = 145
 
@@ -52,29 +66,28 @@ def _to_gray(screenshot):
 
 
 def _prepare_plus_templates(template):
-    """一次性生成宽、高独立缩放的二值模板，适配非等比例拉伸。"""
+    """一次性生成宽、高独立缩放的二值模板，兼顾识别覆盖率和匹配速度。"""
     prepared = []
-    for scale_x in PLUS_SCALE_X_FACTORS:
-        for scale_y in PLUS_SCALE_Y_FACTORS:
-            target_width = max(12, round(template.shape[1] * scale_x))
-            target_height = max(12, round(template.shape[0] * scale_y))
-            interpolation = (
-                cv2.INTER_AREA
-                if scale_x < 1.0 or scale_y < 1.0
-                else cv2.INTER_CUBIC
-            )
-            resized = cv2.resize(
-                template, (target_width, target_height),
-                interpolation=interpolation,
-            )
-            _, binary = cv2.threshold(
-                resized, TEMPLATE_BINARY_THRESHOLD, 255, cv2.THRESH_BINARY
-            )
+    for scale_x, scale_y in PLUS_SCALE_PAIRS:
+        target_width = max(12, round(template.shape[1] * scale_x))
+        target_height = max(12, round(template.shape[0] * scale_y))
+        interpolation = (
+            cv2.INTER_AREA
+            if scale_x < 1.0 or scale_y < 1.0
+            else cv2.INTER_CUBIC
+        )
+        resized = cv2.resize(
+            template, (target_width, target_height),
+            interpolation=interpolation,
+        )
+        _, binary = cv2.threshold(
+            resized, TEMPLATE_BINARY_THRESHOLD, 255, cv2.THRESH_BINARY
+        )
 
-            # 模板必须同时包含前景和背景；否则相关系数匹配没有意义。
-            foreground_pixels = int(cv2.countNonZero(binary))
-            if 0 < foreground_pixels < binary.size:
-                prepared.append(binary)
+        # 模板必须同时包含前景和背景；否则相关系数匹配没有意义。
+        foreground_pixels = int(cv2.countNonZero(binary))
+        if 0 < foreground_pixels < binary.size:
+            prepared.append(binary)
     return prepared
 
 

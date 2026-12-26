@@ -87,6 +87,17 @@ class TeamPageDetectionTests(unittest.TestCase):
         screen[y:y + stretched.shape[0], x:x + stretched.shape[1]] = stretched
         self.assertEqual(count_remaining_team_slots(screen, self.template), 1)
 
+    def test_vertical_stretch_is_detected(self):
+        """加号纵向拉伸时仍能检测到空位。"""
+        screen = np.full((709, 1190), 35, dtype=np.uint8)
+        stretched = cv2.resize(
+            self.template, (38, 60), interpolation=cv2.INTER_CUBIC
+        )
+        x = 990 - stretched.shape[1] // 2
+        y = 265 - stretched.shape[0] // 2
+        screen[y:y + stretched.shape[0], x:x + stretched.shape[1]] = stretched
+        self.assertEqual(count_remaining_team_slots(screen, self.template), 1)
+
     def test_unrelated_bright_shapes_are_not_counted_as_plus(self):
         """普通高亮线条不应被误识别成加号。"""
         screen = np.full((709, 1190), 35, dtype=np.uint8)
