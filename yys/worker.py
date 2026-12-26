@@ -83,7 +83,8 @@ class WindowWorker:
             progress_callback(self.hwnd, count)
 
     def _wait_for_stable_team_room(self, button_template, timeout):
-        """连续多帧确认挑战按钮存在且三个成员栏均没有加号。"""
+        """连续确认挑战按钮和空位数量均符合本次队伍人数。"""
+        expected_players = len(self.team_coordinator.participants)
         deadline = time.monotonic() + timeout
         stable_frames = 0
         required_frames = 3
@@ -98,32 +99,33 @@ class WindowWorker:
             button = self.matcher.match(screenshot, button_template)
 
             if button is not None and button.score >= self.cfg.match.threshold:
-                remaining, scores = inspect_empty_team_slots(
-                    screenshot, self.empty_slot_plus_template
+                ready, remaining, scores = is_team_room_ready(
+                    screenshot, expected_players, self.empty_slot_plus_template
                 )
-                full = remaining == 0
             else:
-                remaining, scores = None, (0.0, 0.0, 0.0)
-                full = False
+                ready, remaining, scores = False, None, (0.0, 0.0, 0.0)
 
-            if full:
+            if ready:
                 stable_frames += 1
                 if stable_frames >= required_frames:
                     self.logger.info(
-                        "窗口 hwnd=%s 连续 %s 帧确认队伍满员：剩余空位=0，各栏加号分数=%s",
-                        self.hwnd, stable_frames,
+                        "窗口 hwnd=%s 连续 %s 帧确认队伍人数正确：窗口数=%s，空位加号=%s，各栏分数=%s",
+                        self.hwnd, stable_frames, expected_players, remaining,
                         tuple(round(score, 3) for score in scores),
                     )
-                    return bbox, screenshot, button, remaining, scores
+                    return bbox, screenshot, button
             else:
                 stable_frames = 0
                 now = time.monotonic()
                 if now - last_log_at >= 3.0:
+                    expected_empty = 3 - expected_players
                     self.logger.info(
-                        "窗口 hwnd=%s 尚未满员：挑战按钮匹配=%s，剩余空位=%s，各栏加号分数=%s；继续等待",
+                        "窗口 hwnd=%s 等待队友：挑战按钮匹配=%s，检测到空位=%s，"
+                        "本次要求空位=%s，各栏加号分数=%s",
                         self.hwnd,
                         bool(button is not None and button.score >= self.cfg.match.threshold),
-                        remaining, tuple(round(score, 3) for score in scores),
+                        remaining, expected_empty,
+                        tuple(round(score, 3) for score in scores),
                     )
                     last_log_at = now
 
@@ -132,25 +134,20 @@ class WindowWorker:
         return None
 
     def _click_team_challenge(self):
-        """队长确认加号数量为零后点击挑战，页面切换成功才发布开局信号。"""
+        """队长在空位数量符合要求后点击挑战，并稳定确认页面已切换。"""
         anchor_path = Path(self.cfg.image_dir) / self.cfg.anchor_image
         template = self.templates.get(anchor_path)
         if template is None:
             self._stop_team_workers("队长找不到挑战模板：%s" % anchor_path)
             return False
 
+        expected_players = len(self.team_coordinator.participants)
         stable = self._wait_for_stable_team_room(
             template, self.cfg.team_ready_timeout
         )
         if stable is None:
-            self._stop_team_workers("队长未能连续确认空位加号消失，取消挑战")
+            self._stop_team_workers("队长未能连续确认队伍人数正确，取消挑战")
             return False
-
-        bbox, screenshot, result, remaining, scores = stable
-        offset_x, offset_y = self._random_offset(anchor_path.stem)
-        left, top, _, _ = bbox
-        click_x = left + result.center[0] + offset_x
-        click_y = top + result.center[1] + offset_y
 
         transitioned = False
         for attempt in range(self.cfg.click_retries):
@@ -158,32 +155,39 @@ class WindowWorker:
                 self._stop_team_workers("队长点击挑战时任务已停止")
                 return False
 
-            # 每次点击前再次检查空位加号；只要还能识别到加号就禁止点击。
-            check_screen = self._capture(window_bbox(self.win))
-            button_check = self.matcher.match(check_screen, template)
-            current_remaining, current_scores = inspect_empty_team_slots(
-                check_screen, self.empty_slot_plus_template
+            # 点击前必须重新截图，并从最新画面计算按钮位置和空位数量。
+            bbox = window_bbox(self.win)
+            screenshot = self._capture(bbox)
+            button = self.matcher.match(screenshot, template)
+            ready, remaining, scores = is_team_room_ready(
+                screenshot, expected_players, self.empty_slot_plus_template
             )
             if (
-                button_check is None
-                or button_check.score < self.cfg.match.threshold
-                or current_remaining != 0
+                button is None
+                or button.score < self.cfg.match.threshold
+                or not ready
             ):
                 self._stop_team_workers(
-                    "队长点击前复核失败：挑战按钮匹配=%s，剩余空位=%s，加号分数=%s；未执行点击"
+                    "队长点击前复核失败：按钮匹配=%s，空位加号=%s，本次要求空位=%s，分数=%s；取消点击"
                     % (
-                        bool(button_check is not None and button_check.score >= self.cfg.match.threshold),
-                        current_remaining,
-                        tuple(round(score, 3) for score in current_scores),
+                        bool(button is not None and button.score >= self.cfg.match.threshold),
+                        remaining, 3 - expected_players,
+                        tuple(round(score, 3) for score in scores),
                     )
                 )
                 return False
 
+            offset_x, offset_y = self._random_offset(anchor_path.stem)
+            left, top, _, _ = bbox
+            click_x = left + button.center[0] + offset_x
+            click_y = top + button.center[1] + offset_y
             self._click(click_x, click_y)
 
+            # 挑战按钮必须连续两帧消失，防止单帧匹配抖动被当成已开局。
             transition_deadline = time.monotonic() + max(
-                1.0, self.cfg.click_retry_interval * 5
+                2.0, self.cfg.click_retry_interval * 5
             )
+            absent_frames = 0
             while time.monotonic() < transition_deadline:
                 if not self.controller.wait_if_paused():
                     self._stop_team_workers("等待挑战页面切换时任务已停止")
@@ -192,31 +196,37 @@ class WindowWorker:
                 after_screen = self._capture(window_bbox(self.win))
                 after_button = self.matcher.match(after_screen, template)
                 if after_button is None or after_button.score < self.cfg.match.threshold:
-                    transitioned = True
-                    break
-
-                after_remaining, after_scores = inspect_empty_team_slots(
-                    after_screen, self.empty_slot_plus_template
-                )
-                if after_remaining != 0:
-                    self._stop_team_workers(
-                        "点击挑战后仍检测到空位：剩余空位=%s，加号分数=%s"
-                        % (after_remaining, tuple(round(score, 3) for score in after_scores))
+                    absent_frames += 1
+                    if absent_frames >= 2:
+                        transitioned = True
+                        break
+                else:
+                    absent_frames = 0
+                    after_ready, after_remaining, after_scores = is_team_room_ready(
+                        after_screen, expected_players, self.empty_slot_plus_template
                     )
-                    return False
+                    if not after_ready:
+                        self._stop_team_workers(
+                            "点击后队伍人数发生变化：空位加号=%s，分数=%s"
+                            % (
+                                after_remaining,
+                                tuple(round(score, 3) for score in after_scores),
+                            )
+                        )
+                        return False
                 time.sleep(max(0.2, self.cfg.scan_interval))
 
             if transitioned:
                 break
 
             self.logger.warning(
-                "队长点击挑战后按钮仍存在，准备第 %s/%s 次重试",
+                "点击挑战后仍停留在组队页面，准备第 %s/%s 次重试",
                 attempt + 1, self.cfg.click_retries,
             )
 
         if not transitioned:
             self._stop_team_workers(
-                "点击挑战后未检测到页面切换，已停止组队流程，不发布开局信号"
+                "点击挑战后未能连续确认页面切换，已取消本轮同步"
             )
             return False
 
@@ -258,7 +268,7 @@ class WindowWorker:
         return True
 
     def _process_image(self, bbox, image_path, offset_x, offset_y):
-        """处理一次模板匹配结果，并按普通任务或组队模式执行点击和同步。"""
+        """处理一次模板匹配结果，并按普通任务或组队模式执行同步和点击。"""
         template = self.templates.get(image_path)
         if template is None:
             self.logger.warning("模板未加载：%s", image_path)
@@ -267,18 +277,29 @@ class WindowWorker:
         screenshot = self._capture(bbox)
         result = self.matcher.match(screenshot, template)
         if result is None or result.score < self.cfg.match.threshold:
+            # 没有连续识别到组队页面按钮时，必须清零连续满员帧数。
             if self.cfg.is_team and image_path.name == self.cfg.team_ready_image:
-            # 逐栏识别队长房间中的加号；剩余数量为零才允许登记准备。
-            remaining, scores = inspect_empty_team_slots(
-                screenshot, self.empty_slot_plus_template
+                self._team_ready_streak = 0
+            return False
+
+        self.logger.info(
+            "匹配 %s score=%.3f scale=(%.3f, %.3f)",
+            image_path.name, result.score, result.scale_x, result.scale_y,
+        )
+
+        if self.cfg.is_team and image_path.name == self.cfg.team_ready_image:
+            expected_players = len(self.team_coordinator.participants)
+            ready, remaining, scores = is_team_room_ready(
+                screenshot, expected_players, self.empty_slot_plus_template
             )
-            if remaining != 0:
+            if not ready:
                 self._team_ready_streak = 0
                 now = time.monotonic()
                 if now - self._last_team_status_log >= 3.0:
                     self.logger.info(
-                        "窗口 hwnd=%s 尚未满员：还需要 %s 名队友入队，各栏加号分数=%s",
-                        self.hwnd, remaining, tuple(round(score, 3) for score in scores),
+                        "窗口 hwnd=%s 等待队友入队：当前空位加号=%s，本次要求空位=%s，各栏分数=%s",
+                        self.hwnd, remaining, 3 - expected_players,
+                        tuple(round(score, 3) for score in scores),
                     )
                     self._last_team_status_log = now
                 return False
@@ -286,18 +307,18 @@ class WindowWorker:
             self._team_ready_streak += 1
             if self._team_ready_streak < 3:
                 self.logger.debug(
-                    "窗口 hwnd=%s 检测到加号消失，满员状态连续确认 %s/3 帧",
+                    "窗口 hwnd=%s 队伍人数正确，连续确认 %s/3 帧",
                     self.hwnd, self._team_ready_streak,
                 )
                 return False
 
             self.logger.info(
-                "窗口 hwnd=%s 连续 3 帧检测到加号数量为 0，队伍已满员",
-                self.hwnd,
+                "窗口 hwnd=%s 连续 3 帧确认队伍人数正确：参与窗口=%s，剩余空位=%s",
+                self.hwnd, expected_players, remaining,
             )
             return self._process_team_ready()
 
-        # 组队挑战由队长在全员准备屏障后统一点击，禁止各窗口自行点击。
+        # 组队模式的挑战按钮只由队长在全员准备屏障后点击。
         if self.cfg.is_team and image_path.name == self.cfg.anchor_image:
             return False
 
@@ -318,7 +339,9 @@ class WindowWorker:
             if not self.controller.wait_if_paused():
                 return False
             self._click(click_x, click_y)
-            check = self.matcher.match(self._capture(window_bbox(self.win)), template)
+            check = self.matcher.match(
+                self._capture(window_bbox(self.win)), template
+            )
             if check is None or check.score < self.cfg.match.threshold:
                 break
 
@@ -331,9 +354,7 @@ class WindowWorker:
                     self.team_coordinator.abort_reason or "等待全员完成本轮失败"
                 )
                 return False
-            # 计数在队长开局时已由每个窗口各自增加；最后一轮完成后，
-            # 所有线程都从 complete_round 返回，因此此处可以一致停止，
-            # 避免 max_games 达到上限后误触发下一轮。
+
             with self.shared["lock"]:
                 completed_games = self.shared["counts"].get(self.hwnd, 0)
             if completed_games >= self.cfg.max_games:
