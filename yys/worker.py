@@ -287,6 +287,18 @@ class WindowWorker:
         image_files = sorted(
             path for path in image_dir.iterdir() if path.suffix.lower() == ".png"
         )
+        if self.cfg.is_team:
+            # 组队流程只需要准备/挑战按钮和战斗结束模板。
+            # 目录中的侧边栏、活动图标等图片在组队大厅也可能出现，不能当作点击目标。
+            team_image_names = {
+                self.cfg.team_ready_image,
+                self.cfg.anchor_image,
+                self.cfg.team_finish_image,
+            }
+            image_files = [
+                path for path in image_files if path.name in team_image_names
+            ]
+            self.logger.info("组队模式仅扫描必要模板：%s", sorted(team_image_names))
         if not image_files:
             self.logger.error("图片目录中没有 PNG 模板：%s", image_dir.resolve())
             if self.cfg.is_team:
