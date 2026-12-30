@@ -22,7 +22,6 @@ class WindowWorker:
         self.click_lock = click_lock
         self.shared = shared
         self.hwnd = int(win._hWnd)
-        self.anchor_center = None
         self.templates = {}
         self.coordinates = []
         self.team_coordinator = shared.get("team_coordinator")
@@ -323,17 +322,16 @@ class WindowWorker:
             return False
 
         left, top, _, _ = bbox
-        if image_path.name == self.cfg.anchor_image and self.anchor_center is None:
-            cx, cy = result.center
-            self.anchor_center = (left + cx, top + cy)
+        # 每个模板必须使用本次匹配结果计算点击位置，不能复用其他模板的坐标。
+        # 否则挑战按钮先命中后，后续识别到的结算/确认图片也会误点挑战按钮位置。
+        cx, cy = result.center
+        click_x = left + cx + offset_x
+        click_y = top + cy + offset_y
 
-        if self.anchor_center is not None:
-            click_x = self.anchor_center[0] + offset_x
-            click_y = self.anchor_center[1] + offset_y
-        else:
-            cx, cy = result.center
-            click_x = left + cx + offset_x
-            click_y = top + cy + offset_y
+        self.logger.debug(
+            "准备点击模板 %s：匹配中心=(%s,%s)，窗口坐标=(%s,%s)",
+            image_path.name, cx, cy, click_x, click_y,
+        )
 
         for _ in range(self.cfg.click_retries):
             if not self.controller.wait_if_paused():
