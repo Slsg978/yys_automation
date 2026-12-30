@@ -17,6 +17,7 @@ class WorkerClickRegressionTests(unittest.TestCase):
             is_team=False,
             anchor_image="tiaozhan.png",
             click_retries=1,
+            time_per_game=0,
             match=SimpleNamespace(threshold=0.7),
         )
         worker.controller = SimpleNamespace(wait_if_paused=lambda: True, stopped=False)
