@@ -11,6 +11,7 @@ on:
     paths:
       - "main.py"
       - "yys/**"
+      - "tests/**"
       - "img/**"
       - "requirements*.txt"
       - "yys_automation.spec"
