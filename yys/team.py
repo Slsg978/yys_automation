@@ -14,6 +14,7 @@ class TeamCoordinator:
         ready_timeout: float = 90.0,
         round_timeout: float = 240.0,
     ):
+        """校验参与窗口和超时参数，并初始化组队轮次同步状态。"""
         self.participants = frozenset(int(hwnd) for hwnd in participants)
         if len(self.participants) not in (2, 3):
             raise ValueError("组队模式只支持 2 或 3 个窗口")
@@ -37,20 +38,24 @@ class TeamCoordinator:
 
     @property
     def round_number(self) -> int:
+        """返回当前等待执行的组队轮次。"""
         with self._condition:
             return self._round
 
     @property
     def aborted(self) -> bool:
+        """返回组队协调流程是否已经中止。"""
         with self._condition:
             return self._aborted
 
     @property
     def abort_reason(self) -> str:
+        """返回导致组队协调流程中止的原因。"""
         with self._condition:
             return self._abort_reason
 
     def _abort_locked(self, reason: str) -> None:
+        """在持有条件锁时记录中止原因，并唤醒所有等待线程。"""
         if not self._aborted:
             self._aborted = True
             self._abort_reason = reason
@@ -62,6 +67,7 @@ class TeamCoordinator:
             self._abort_locked(reason)
 
     def _check_stopped_locked(self, is_stopped: Optional[Callable[[], bool]]) -> bool:
+        """检查外部停止回调；发现停止信号时立即中止本轮协调。"""
         if is_stopped is not None and is_stopped():
             self._abort_locked("检测到工作线程已停止")
             return True

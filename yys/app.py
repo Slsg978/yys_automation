@@ -1,7 +1,9 @@
+"""应用任务入口：负责窗口发现、工作线程启动和外部控制信号管理。"""
 import threading
 import time
 import keyboard
 
+from .boundary_breakthrough import BoundaryBreakthroughWorker
 from .config import AppConfig
 from .controller import ThreadController
 from .logger import setup_logger
@@ -11,7 +13,7 @@ from .window_manager import find_windows
 from .worker import WindowWorker
 
 
-def _keyboard_listener(controllers, logger, stop_event):
+def _keyboard_listener(controllers, logger, stop_event, external_stop_event=None):
     """全局快捷键：P 暂停、R 恢复、Q 停止所有窗口。"""
     logger.info("快捷键：P 暂停，R 恢复，Q 退出")
     while not stop_event.is_set():
@@ -19,6 +21,8 @@ def _keyboard_listener(controllers, logger, stop_event):
             if keyboard.is_pressed("q"):
                 logger.info("收到 Q，停止所有任务")
                 stop_event.set()
+                if external_stop_event is not None:
+                    external_stop_event.set()
                 for controller in controllers.values():
                     controller.stop()
                 return
@@ -38,36 +42,53 @@ def _keyboard_listener(controllers, logger, stop_event):
         time.sleep(0.1)
 
 
-def main():
-    """加载配置、检查窗口、创建工作线程并等待所有任务结束。"""
-    cfg = AppConfig.load()
+def main(
+    config=None,
+    external_stop_event=None,
+    external_pause_event=None,
+    ui_log_handler=None,
+    progress_callback=None,
+):
+    """运行任务。
+
+    config 可由图形启动器传入；external_stop_event 用于接收 UI 的停止命令。
+    """
+    cfg = config or AppConfig.load()
     logger = setup_logger()
+    if ui_log_handler is not None and ui_log_handler not in logger.handlers:
+        logger.addHandler(ui_log_handler)
+
+    if cfg.task_mode == "boundary_breakthrough" and cfg.is_team:
+        logger.error("结界突破模式暂不支持组队同步，请在界面中关闭组队模式。")
+        return False
 
     windows = find_windows(cfg.window_titles, logger)
     if not windows:
         logger.error("没有找到可处理的窗口，程序退出。")
-        return
+        return False
 
-    # 固定排序，确保 team_leader_index 对应的窗口不随枚举顺序变化。
     windows = sorted(windows, key=lambda win: int(win._hWnd))
-
     if cfg.is_team:
-        # 组队只接受 2 或 3 个窗口；其余数量立即退出，防止永远等不到队友。
         if len(windows) not in (2, 3):
             logger.error(
                 "组队模式只支持 2 或 3 个窗口，当前检测到 %s 个，程序退出。",
                 len(windows),
             )
-            return
+            return False
         if not 0 <= cfg.team_leader_index < len(windows):
             logger.error(
                 "team_leader_index=%s 无效；当前窗口数量=%s，有效索引为 0 到 %s。",
                 cfg.team_leader_index, len(windows), len(windows) - 1,
             )
-            return
+            return False
 
     controllers = {win._hWnd: ThreadController() for win in windows}
-    shared = {"lock": threading.Lock(), "counts": {}, "controllers": controllers}
+    shared = {
+        "lock": threading.Lock(),
+        "counts": {},
+        "controllers": controllers,
+        "progress_callback": progress_callback,
+    }
 
     if cfg.is_team:
         leader_hwnd = int(windows[cfg.team_leader_index]._hWnd)
@@ -80,7 +101,7 @@ def main():
             )
         except ValueError as exc:
             logger.error("组队配置错误：%s", exc)
-            return
+            return False
         logger.info(
             "组队模式：%s 个窗口，队长 hwnd=%s，准备标识=%s，结束标识=%s",
             len(windows), leader_hwnd, cfg.team_ready_image, cfg.team_finish_image,
@@ -89,22 +110,74 @@ def main():
     matcher = MultiScaleMatcher(cfg.match)
     click_lock = threading.Lock()
     stop_event = threading.Event()
+    monitor_stop_event = threading.Event()
+
     listener = threading.Thread(
         target=_keyboard_listener,
-        args=(controllers, logger, stop_event),
+        args=(controllers, logger, stop_event, external_stop_event),
         name="KeyboardListener",
         daemon=True,
     )
     listener.start()
 
+    # UI 停止时，统一唤醒并停止全部工作线程。
+    def monitor_external_controls():
+        """监控图形界面传入的暂停和停止事件，并同步控制所有窗口线程。"""
+        paused = False
+        while not monitor_stop_event.wait(0.1):
+            if external_stop_event is not None and external_stop_event.is_set():
+                stop_event.set()
+                coordinator = shared.get("team_coordinator")
+                if coordinator is not None:
+                    coordinator.abort("用户从图形界面停止任务")
+                for controller in controllers.values():
+                    controller.stop()
+                return
+
+            requested_pause = (
+                external_pause_event is not None and external_pause_event.is_set()
+            )
+            if requested_pause != paused:
+                for controller in controllers.values():
+                    if requested_pause:
+                        controller.pause()
+                    else:
+                        controller.resume()
+                paused = requested_pause
+                logger.info("收到图形界面暂停命令" if paused else "收到图形界面继续命令")
+
+    monitor = threading.Thread(
+        target=monitor_external_controls, name="UiControlMonitor", daemon=True
+    )
+    monitor.start()
+
     threads = []
+    worker_errors = []
+    task_successful = False
+
+    def run_worker(worker):
+        """捕获后台工作线程异常，并停止同一工作流中的其他窗口。"""
+        try:
+            worker.run()
+        except Exception as exc:
+            worker_errors.append(exc)
+            logger.exception("工作线程执行异常：%s", exc)
+            stop_event.set()
+            for worker_controller in controllers.values():
+                worker_controller.stop()
+
+    worker_class = (
+        BoundaryBreakthroughWorker
+        if cfg.task_mode == "boundary_breakthrough"
+        else WindowWorker
+    )
     try:
         for win in windows:
-            worker = WindowWorker(
+            worker = worker_class(
                 win, cfg, controllers[win._hWnd], matcher, logger, click_lock, shared
             )
             thread = threading.Thread(
-                target=worker.run, name="Window-%s" % win._hWnd
+                target=run_worker, args=(worker,), name="Window-%s" % win._hWnd
             )
             thread.start()
             threads.append(thread)
@@ -112,13 +185,18 @@ def main():
 
         for thread in threads:
             thread.join()
+        # stop_event 只有收到 Q / UI 停止或工作线程异常时才会在此之前置位。
+        task_successful = not stop_event.is_set() and not worker_errors
     except KeyboardInterrupt:
         logger.info("收到 Ctrl+C，停止任务")
     finally:
         stop_event.set()
+        monitor_stop_event.set()
         for controller in controllers.values():
             controller.stop()
         logger.info("所有任务结束")
+
+    return task_successful
 
 
 if __name__ == "__main__":

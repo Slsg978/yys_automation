@@ -1,3 +1,4 @@
+"""查找、激活并获取阴阳师游戏窗口的屏幕坐标。"""
 import time
 import win32api
 import win32con
